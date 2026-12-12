@@ -4127,7 +4127,7 @@ def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN is missing.")
     init_db()
-    start_keepalive_server()
+    start_keep_alive_server()
 
     while True:
         loop = asyncio.new_event_loop()
