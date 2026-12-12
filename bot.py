@@ -65,105 +65,49 @@ BILGINA_LONKO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+PAYMENT_DEMO_PHOTOS: dict[str, str] = {
+    "dls_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/500px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
+    "dls_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kylian_Mbapp%C3%A9_2019.jpg/500px-Kylian_Mbapp%C3%A9_2019.jpg",
+    "dls_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Erling_Haaland_2023_%28cropped%29.jpg/500px-Erling_Haaland_2023_%28cropped%29.jpg",
+    "dls_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Mohamed_Salah_2018.jpg/500px-Mohamed_Salah_2018.jpg",
+    "dls_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pedri_2021.jpg/500px-Pedri_2021.jpg",
+    "efoot_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg/500px-Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg",
+    "efoot_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg/500px-Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg",
+    "efoot_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jude_Bellingham_2023.jpg/500px-Jude_Bellingham_2023.jpg",
+    "efoot_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kevin_De_Bruyne_201807091.jpg/500px-Kevin_De_Bruyne_201807091.jpg",
+    "efoot_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Phil_Foden_2022.jpg/500px-Phil_Foden_2022.jpg",
+    "tiktok_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vinicius_Junior_2021.jpg/500px-Vinicius_Junior_2021.jpg",
+    "tiktok_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Bukayo_Saka_2023.jpg/500px-Bukayo_Saka_2023.jpg",
+    "tiktok_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Luka_Modric_2018.jpg/500px-Luka_Modric_2018.jpg",
+    "tiktok_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Achraf_Hakimi_2022.jpg/500px-Achraf_Hakimi_2022.jpg",
+    "tiktok_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Son_Heung-min_01.jpg/500px-Son_Heung-min_01.jpg",
+    "google_acc": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Robert_Lewandowski_2022.jpg/500px-Robert_Lewandowski_2022.jpg",
+    "telegram_acc": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Harry_Kane_in_Russia_2018.jpg/500px-Harry_Kane_in_Russia_2018.jpg",
+    "tg_verified": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sadio_Mane_2018.jpg/500px-Sadio_Mane_2018.jpg",
+}
+
 DLS_SQUADS: dict[str, str] = {
-    "2000": (
-        "⚽ <b>DLS Team Squad — 2000 ብር</b>\n\n"
-        "• የቡድን ደረጃ፡ በ <b>2000 ብር</b> የሚያወጣ ከፍተኛና የተሟላ Squad\n"
-        "• ተጫዋቾች፡ ጠንካራ አጥቂ፣ አማካይ፣ ተከላካይ እና ግብ ጠባቂ የተካተቱበት\n"
-        "• ዝግጁነት፡ ለውድድርና ለጨዋታ ሙሉ በሙሉ የተዘጋጀ\n\n"
-        "ይህንን Squad ይገዛሉ?"
-    ),
-    "1500": (
-        "⚽ <b>DLS Team Squad — 1500 ብር</b>\n\n"
-        "• የቡድን ደረጃ፡ በ <b>1500 ብር</b> የሚያወጣ ጥሩና ሚዛናዊ Squad\n"
-        "• ተጫዋቾች፡ ጥሩ Rating ያላቸው ዋና ተጫዋቾችና ተቀያሪዎች\n"
-        "• ዝግጁነት፡ ለጨዋታና ለፉክክር ምቹ\n\n"
-        "ይህንን Squad ይገዛሉ?"
-    ),
-    "1000": (
-        "⚽ <b>DLS Team Squad — 1000 ብር</b>\n\n"
-        "• የቡድን ደረጃ፡ በ <b>1000 ብር</b> የሚመጥን መካከለኛና ጥሩ Squad\n"
-        "• ተጫዋቾች፡ አስፈላጊ የመጀመሪያ ሰልፍ ተጫዋቾች ያሉት\n\n"
-        "ይህንን Squad ይገዛሉ?"
-    ),
-    "700": (
-        "⚽ <b>DLS Team Squad — 700 ብር</b>\n\n"
-        "• የቡድን ደረጃ፡ በ <b>700 ብር</b> የሚመጥን Squad\n"
-        "• ተጫዋቾች፡ መሠረታዊና ጠቃሚ ተጫዋቾች ያሉት\n\n"
-        "ይህንን Squad ይገዛሉ?"
-    ),
-    "500": (
-        "⚽ <b>DLS Team Squad — 500 ብር</b>\n\n"
-        "• የቡድን ደረጃ፡ በ <b>500 ብር</b> የሚመጥን የመነሻ Squad\n"
-        "• ተጫዋቾች፡ ለመጀመር ተስማሚ የሆነ አካውንት\n\n"
-        "ይህንን Squad ይገዛሉ?"
-    ),
+    "2000": "⚽ <b>DLS Team — 2000 ብር</b>\nናሙና Screenshot (የ 2000 ብር Team)\n\nይህንን Team ይገዛሉ?",
+    "1500": "⚽ <b>DLS Team — 1500 ብር</b>\nናሙና Screenshot (የ 1500 ብር Team)\n\nይህንን Team ይገዛሉ?",
+    "1000": "⚽ <b>DLS Team — 1000 ብር</b>\nናሙና Screenshot (የ 1000 ብር Team)\n\nይህንን Team ይገዛሉ?",
+    "700": "⚽ <b>DLS Team — 700 ብር</b>\nናሙና Screenshot (የ 700 ብር Team)\n\nይህንን Team ይገዛሉ?",
+    "500": "⚽ <b>DLS Team — 500 ብር</b>\nናሙና Screenshot (የ 500 ብር Team)\n\nይህንን Team ይገዛሉ?",
 }
 
 EFOOTBALL_ACCOUNTS: dict[str, str] = {
-    "2000": (
-        "🎮 <b>eFootball Account — 2000 ብር</b>\n\n"
-        "• ዋጋ፡ <b>2000 ብር</b>\n"
-        "• ዝርዝር፡ በ <b>2000 ብር</b> የሚያወጣ ጠንካራ Squad / አካውንት\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "1500": (
-        "🎮 <b>eFootball Account — 1500 ብር</b>\n\n"
-        "• ዋጋ፡ <b>1500 ብር</b>\n"
-        "• ዝርዝር፡ በ <b>1500 ብር</b> የሚያወጣ ጥሩ Squad / አካውንት\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "1000": (
-        "🎮 <b>eFootball Account — 1000 ብር</b>\n\n"
-        "• ዋጋ፡ <b>1000 ብር</b>\n"
-        "• ዝርዝር፡ በ <b>1000 ብር</b> የሚመጥን Squad / አካውንት\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "700": (
-        "🎮 <b>eFootball Account — 700 ብር</b>\n\n"
-        "• ዋጋ፡ <b>700 ብር</b>\n"
-        "• ዝርዝር፡ በ <b>700 ብር</b> የሚመጥን Squad / አካውንት\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "500": (
-        "🎮 <b>eFootball Account — 500 ብር</b>\n\n"
-        "• ዋጋ፡ <b>500 ብር</b>\n"
-        "• ዝርዝር፡ በ <b>500 ብር</b> የሚመጥን Squad / አካውንት\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
+    "2000": "🎮 <b>eFootball Account — 2000 ብር</b>\nናሙና Screenshot (የ 2000 ብር eFootball Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "1500": "🎮 <b>eFootball Account — 1500 ብር</b>\nናሙና Screenshot (የ 1500 ብር eFootball Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "1000": "🎮 <b>eFootball Account — 1000 ብር</b>\nናሙና Screenshot (የ 1000 ብር eFootball Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "700": "🎮 <b>eFootball Account — 700 ብር</b>\nናሙና Screenshot (የ 700 ብር eFootball Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "500": "🎮 <b>eFootball Account — 500 ብር</b>\nናሙና Screenshot (የ 500 ብር eFootball Account)\n\nይህንን አካውንት ይገዛሉ?",
 }
 
 TIKTOK_ACCOUNTS: dict[str, str] = {
-    "2000": (
-        "🎵 <b>TikTok Account — 2000 ብር</b>\n\n"
-        "• ዋጋ፡ <b>2000 ብር</b>\n"
-        "• Follower &amp; Like፡ በ <b>2000 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "1500": (
-        "🎵 <b>TikTok Account — 1500 ብር</b>\n\n"
-        "• ዋጋ፡ <b>1500 ብር</b>\n"
-        "• Follower &amp; Like፡ በ <b>1500 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "1000": (
-        "🎵 <b>TikTok Account — 1000 ብር</b>\n\n"
-        "• ዋጋ፡ <b>1000 ብር</b>\n"
-        "• Follower &amp; Like፡ በ <b>1000 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "700": (
-        "🎵 <b>TikTok Account — 700 ብር</b>\n\n"
-        "• ዋጋ፡ <b>700 ብር</b>\n"
-        "• Follower &amp; Like፡ በ <b>700 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
-    "500": (
-        "🎵 <b>TikTok Account — 500 ብር</b>\n\n"
-        "• ዋጋ፡ <b>500 ብር</b>\n"
-        "• Follower &amp; Like፡ በ <b>500 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
-        "ይህንን አካውንት ይገዛሉ?"
-    ),
+    "2000": "🎵 <b>TikTok Account — 2000 ብር</b>\nናሙና Screenshot (በ 2000 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
+    "1500": "🎵 <b>TikTok Account — 1500 ብር</b>\nናሙና Screenshot (በ 1500 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
+    "1000": "🎵 <b>TikTok Account — 1000 ብር</b>\nናሙና Screenshot (በ 1000 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
+    "700": "🎵 <b>TikTok Account — 700 ብር</b>\nናሙና Screenshot (በ 700 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
+    "500": "🎵 <b>TikTok Account — 500 ብር</b>\nናሙና Screenshot (በ 500 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
 }
 
 FOOTBALL_PLAYER_BANK: list[tuple[str, list[str], str, str, str]] = [
@@ -344,6 +288,38 @@ def start_keep_alive_server() -> None:
 
 def esc(text: object) -> str:
     return html.escape(str(text if text is not None else ""), quote=False)
+
+
+def _needs_team_instead_of_username(item_code: str) -> bool:
+    return item_code.startswith("dls_")
+
+
+async def _send_demo_screenshot_item(
+    context: ContextTypes.DEFAULT_TYPE,
+    chat_id: int,
+    item_code: str,
+    caption: str,
+    markup: InlineKeyboardMarkup,
+) -> None:
+    photo_url = PAYMENT_DEMO_PHOTOS.get(item_code)
+    if photo_url:
+        try:
+            await context.bot.send_photo(
+                chat_id=chat_id,
+                photo=photo_url,
+                caption=caption,
+                reply_markup=markup,
+                parse_mode="HTML",
+            )
+            return
+        except Exception as exc:
+            logging.warning(f"Demo screenshot photo failed for {item_code}: {exc}")
+    await context.bot.send_message(
+        chat_id=chat_id,
+        text=caption,
+        reply_markup=markup,
+        parse_mode="HTML",
+    )
 
 
 def _call_gemini_sync(prompt_text: str, sender_name: str | None = None) -> str:
@@ -2389,6 +2365,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if data == "shop_pay_menu":
         await query.answer()
         context.user_data["awaiting_payment_ss"] = None
+        context.user_data["awaiting_delivery_target"] = None
         await query.edit_message_text(
             "💳 <b>Payment — አካውንት መግዛት</b>\n\n"
             "መግዛት የሚፈልጉትን አካውንት ይምረጡ፦",
@@ -2402,47 +2379,57 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         acc_type = data.split(":", 1)[1]
         if acc_type == "dls":
             await query.edit_message_text(
-                "⚽ <b>DLS Account</b>\n\n"
-                "የብር ምርጫ ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
+                "⚽ <b>DLS</b> — የብር መጠን ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
                 reply_markup=build_birr_tiers_keyboard("dls"),
                 parse_mode="HTML",
             )
         elif acc_type == "efootball":
             await query.edit_message_text(
-                "🎮 <b>eFootball Account</b>\n\n"
-                "የብር ምርጫ ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
+                "🎮 <b>eFootball Account</b> — የብር መጠን ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
                 reply_markup=build_birr_tiers_keyboard("efoot"),
                 parse_mode="HTML",
             )
         elif acc_type == "tiktok":
             await query.edit_message_text(
-                "🎵 <b>TikTok Account</b>\n\n"
-                "በ <b>Follower</b> እና <b>Like</b> ብዛት የብር መጠኑን የሚመጥን አካውንት ይምረጡ፦",
+                "🎵 <b>TikTok Account</b> — የብር መጠን ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
                 reply_markup=build_birr_tiers_keyboard("tiktok"),
                 parse_mode="HTML",
             )
         elif acc_type == "telegram":
-            await query.edit_message_text(
-                "✈️ <b>Telegram Account</b>\n\n"
-                "የ Telegram Account ዝርዝርና ዋጋ ለማየት/ለመግዛት ይፈልጋሉ?\n"
-                "ይህንን አካውንት ይገዛሉ?",
-                reply_markup=build_yes_no_buy_keyboard("telegram_acc", "shop_pay_menu"),
-                parse_mode="HTML",
+            try:
+                await query.message.delete()
+            except Exception:
+                pass
+            await _send_demo_screenshot_item(
+                context=context,
+                chat_id=query.message.chat_id,
+                item_code="telegram_acc",
+                caption="✈️ <b>Telegram Account</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+                markup=build_yes_no_buy_keyboard("telegram_acc", "shop_pay_menu"),
             )
         elif acc_type == "google":
-            await query.edit_message_text(
-                "📧 <b>Google Account</b>\n\n"
-                "የ Google Account ዝርዝርና ዋጋ ለማየት/ለመግዛት ይፈልጋሉ?\n"
-                "ይህንን አካውንት ይገዛሉ?",
-                reply_markup=build_yes_no_buy_keyboard("google_acc", "shop_pay_menu"),
-                parse_mode="HTML",
+            try:
+                await query.message.delete()
+            except Exception:
+                pass
+            await _send_demo_screenshot_item(
+                context=context,
+                chat_id=query.message.chat_id,
+                item_code="google_acc",
+                caption="📧 <b>Google Account</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+                markup=build_yes_no_buy_keyboard("google_acc", "shop_pay_menu"),
             )
         elif acc_type == "tg_verified":
-            await query.edit_message_text(
-                "✅ <b>Telegram Verified</b>\n\n"
-                "የ Telegram Verified አገልግሎት ይገዛሉ?",
-                reply_markup=build_yes_no_buy_keyboard("tg_verified", "shop_pay_menu"),
-                parse_mode="HTML",
+            try:
+                await query.message.delete()
+            except Exception:
+                pass
+            await _send_demo_screenshot_item(
+                context=context,
+                chat_id=query.message.chat_id,
+                item_code="tg_verified",
+                caption="✅ <b>Telegram Verified</b>\nናሙና Screenshot\n\nይህንን አገልግሎት ይገዛሉ?",
+                markup=build_yes_no_buy_keyboard("tg_verified", "shop_pay_menu"),
             )
         return
 
@@ -2451,27 +2438,31 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         _, prefix, amount = data.split(":", 2)
         if prefix == "dls":
             detail_msg = DLS_SQUADS.get(
-                amount,
-                f"⚽ <b>DLS Team Squad — {esc(amount)} ብር</b>\n\nይህንን Squad ይገዛሉ?",
+                amount, f"⚽ <b>DLS Team — {esc(amount)} ብር</b>\n\nይህንን Team ይገዛሉ?"
             )
             back_cb = "shop_pay_acc:dls"
         elif prefix == "efoot":
             detail_msg = EFOOTBALL_ACCOUNTS.get(
-                amount,
-                f"🎮 <b>eFootball Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+                amount, f"🎮 <b>eFootball Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?"
             )
             back_cb = "shop_pay_acc:efootball"
         else:
             detail_msg = TIKTOK_ACCOUNTS.get(
-                amount,
-                f"🎵 <b>TikTok Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+                amount, f"🎵 <b>TikTok Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?"
             )
             back_cb = "shop_pay_acc:tiktok"
 
-        await query.edit_message_text(
-            detail_msg,
-            reply_markup=build_yes_no_buy_keyboard(f"{prefix}_{amount}", back_cb),
-            parse_mode="HTML",
+        item_code = f"{prefix}_{amount}"
+        try:
+            await query.message.delete()
+        except Exception:
+            pass
+        await _send_demo_screenshot_item(
+            context=context,
+            chat_id=query.message.chat_id,
+            item_code=item_code,
+            caption=detail_msg,
+            markup=build_yes_no_buy_keyboard(item_code, back_cb),
         )
         return
 
@@ -2479,26 +2470,41 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await query.answer()
         item_code = data.split(":", 1)[1]
         context.user_data["awaiting_payment_ss"] = item_code
-        await query.edit_message_text(
-            "📲 <b>በ Telebirr ያስገቡ</b>\n\n"
-            "የሚከተለውን ስልክ ቁጥር Copy አድርገው በቀጥታ ወደ <b>Telebirr</b> ውስጥ በመክተት ያስገቡ፦\n"
+        context.user_data["awaiting_delivery_target"] = None
+        pay_text = (
+            f"📲 <b>Telebirr</b>\n\n"
+            f"ቁጥሩን Copy አድርገው በቀጥታ ወደ <b>Telebirr</b> ውስጥ ያስገቡ፦\n"
             f"<code>{esc(TELEBIRR_PHONE)}</code>\n\n"
-            "ካስገቡ በኋላ የክፍያውን <b>Screenshot (SS)</b> እዚህ ይላኩ። "
-            f"መግባቱን ካረጋገጥን በኋላ ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> እንልክዎታለን ወይም "
-            "Team / Usernameዎን ተቀብለን <b>እንኳን ደስ አሎት</b> እንላለን።",
-            parse_mode="HTML",
+            "ካስገቡ በኋላ <b>Screenshot</b> እዚህ ይላኩ።"
         )
+        try:
+            await query.edit_message_text(pay_text, parse_mode="HTML")
+        except Exception:
+            await context.bot.send_message(
+                chat_id=query.message.chat_id,
+                text=pay_text,
+                parse_mode="HTML",
+            )
         return
 
     if data.startswith("shop_buy_no:"):
         await query.answer()
         context.user_data["awaiting_payment_ss"] = None
-        await query.edit_message_text(
-            "❌ <b>ይቅር</b> — ግዢው ተሰርዟል።\n\n"
-            "ወደ ዋናው ምናሌ ለመመለስ <b>/start</b> ይላኩ።",
-            reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
-            parse_mode="HTML",
-        )
+        context.user_data["awaiting_delivery_target"] = None
+        cancel_text = "❌ ግዢው ተሰርዟል።\n\n/start ይላኩ።"
+        try:
+            await query.edit_message_text(
+                cancel_text,
+                reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
+                parse_mode="HTML",
+            )
+        except Exception:
+            await context.bot.send_message(
+                chat_id=query.message.chat_id,
+                text=cancel_text,
+                reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
+                parse_mode="HTML",
+            )
         return
 
     if data == "group_rules_view":
@@ -3857,26 +3863,61 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
     if update.effective_user:
         remember_user(update.effective_user)
 
-    # በግል ቻት (Private) ውስጥ የክፍያ Screenshot ሲጠበቅ
+    text = update.message.text or update.message.caption or ""
+
     if update.effective_chat.type == "private":
-        if context.user_data.get("awaiting_payment_ss"):
+        pending_item = context.user_data.get("awaiting_payment_ss")
+        if pending_item:
             if update.message.photo or update.message.document:
                 context.user_data["awaiting_payment_ss"] = None
-                await update.message.reply_text(
-                    "✅ <b>Screenshot ደርሶናል!</b>\n\n"
-                    f"ክፍያው መግባቱ ሲረጋገጥ ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> እንልክዎታለን ወይም "
-                    "Team / Usernameዎን ተቀብለን <b>እንኳን ደስ አሎት</b> እንላለን።\n\n"
-                    "🎉 <b>እንኳን ደስ አሎት!</b>",
-                    parse_mode="HTML",
-                )
+                context.user_data["awaiting_delivery_target"] = pending_item
+                if _needs_team_instead_of_username(pending_item):
+                    ask_target = (
+                        "✅ ብሩ ገብቷል።\n\n"
+                        "የ <b>Team</b> ስም/መረጃዎን ይስጡ።"
+                    )
+                else:
+                    ask_target = (
+                        "✅ ብሩ ገብቷል።\n\n"
+                        "የ <b>Username</b>ዎን ይስጡ።"
+                    )
+                await update.message.reply_text(ask_target, parse_mode="HTML")
             else:
                 await update.message.reply_text(
-                    "📸 እባክዎ የ <b>Telebirr</b> ክፍያ <b>Screenshot (SS)</b> ፎቶ ይላኩ።",
+                    "❌ የተሳሳተ ነው — ብሩ አልገባም። የ <b>Screenshot</b> ፎቶ ይላኩና ደግመው ይሞክሩ።",
                     parse_mode="HTML",
                 )
+            return
+
+        delivery_item = context.user_data.get("awaiting_delivery_target")
+        if delivery_item and text and not text.startswith("/"):
+            context.user_data["awaiting_delivery_target"] = None
+            target_label = "Team" if _needs_team_instead_of_username(delivery_item) else "Username"
+            await update.message.reply_text(
+                f"✅ {target_label} ተቀብለናል። ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ተልኳል።",
+                parse_mode="HTML",
+            )
+            try:
+                sender = update.effective_user
+                sender_info = (
+                    f"@{sender.username}"
+                    if sender and sender.username
+                    else f"{sender.first_name if sender else 'User'} ({sender.id if sender else ''})"
+                )
+                await context.bot.send_message(
+                    chat_id=ADMIN_EXCHANGE_USERNAME,
+                    text=(
+                        f"💳 <b>Payment ({esc(delivery_item)})</b>\n"
+                        f"• ከ፡ {esc(sender_info)}\n"
+                        f"• {esc(target_label)}፡ <code>{esc(text.strip())}</code>"
+                    ),
+                    parse_mode="HTML",
+                )
+            except Exception as exc:
+                logging.warning(f"Forward to {ADMIN_EXCHANGE_USERNAME} skipped/failed: {exc}")
+            return
         return
 
-    text = update.message.text or update.message.caption or ""
     if text and re.search(r"(^|\s)@admin(s)?(\s|$)", text, re.IGNORECASE):
         await notify_admins_about_reply(update, context)
         return
