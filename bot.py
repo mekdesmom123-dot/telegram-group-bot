@@ -44,6 +44,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 PORT = int(os.getenv("PORT", "10000"))
 DB_PATH = os.getenv("DB_PATH", "group_bot.db")
 
+ADMIN_EXCHANGE_USERNAME = "@kingslash2"
+TELEBIRR_PHONE = "0913152765"
+
 MAX_WARNINGS = 3
 FLOOD_WINDOW_SECONDS = 5
 WELCOME_DEDUP_SECONDS = 5
@@ -61,6 +64,107 @@ BILGINA_LONKO_PATTERN = re.compile(
     r")",
     re.IGNORECASE,
 )
+
+DLS_SQUADS: dict[str, str] = {
+    "2000": (
+        "⚽ <b>DLS Team Squad — 2000 ብር</b>\n\n"
+        "• የቡድን ደረጃ፡ በ <b>2000 ብር</b> የሚያወጣ ከፍተኛና የተሟላ Squad\n"
+        "• ተጫዋቾች፡ ጠንካራ አጥቂ፣ አማካይ፣ ተከላካይ እና ግብ ጠባቂ የተካተቱበት\n"
+        "• ዝግጁነት፡ ለውድድርና ለጨዋታ ሙሉ በሙሉ የተዘጋጀ\n\n"
+        "ይህንን Squad ይገዛሉ?"
+    ),
+    "1500": (
+        "⚽ <b>DLS Team Squad — 1500 ብር</b>\n\n"
+        "• የቡድን ደረጃ፡ በ <b>1500 ብር</b> የሚያወጣ ጥሩና ሚዛናዊ Squad\n"
+        "• ተጫዋቾች፡ ጥሩ Rating ያላቸው ዋና ተጫዋቾችና ተቀያሪዎች\n"
+        "• ዝግጁነት፡ ለጨዋታና ለፉክክር ምቹ\n\n"
+        "ይህንን Squad ይገዛሉ?"
+    ),
+    "1000": (
+        "⚽ <b>DLS Team Squad — 1000 ብር</b>\n\n"
+        "• የቡድን ደረጃ፡ በ <b>1000 ብር</b> የሚመጥን መካከለኛና ጥሩ Squad\n"
+        "• ተጫዋቾች፡ አስፈላጊ የመጀመሪያ ሰልፍ ተጫዋቾች ያሉት\n\n"
+        "ይህንን Squad ይገዛሉ?"
+    ),
+    "700": (
+        "⚽ <b>DLS Team Squad — 700 ብር</b>\n\n"
+        "• የቡድን ደረጃ፡ በ <b>700 ብር</b> የሚመጥን Squad\n"
+        "• ተጫዋቾች፡ መሠረታዊና ጠቃሚ ተጫዋቾች ያሉት\n\n"
+        "ይህንን Squad ይገዛሉ?"
+    ),
+    "500": (
+        "⚽ <b>DLS Team Squad — 500 ብር</b>\n\n"
+        "• የቡድን ደረጃ፡ በ <b>500 ብር</b> የሚመጥን የመነሻ Squad\n"
+        "• ተጫዋቾች፡ ለመጀመር ተስማሚ የሆነ አካውንት\n\n"
+        "ይህንን Squad ይገዛሉ?"
+    ),
+}
+
+EFOOTBALL_ACCOUNTS: dict[str, str] = {
+    "2000": (
+        "🎮 <b>eFootball Account — 2000 ብር</b>\n\n"
+        "• ዋጋ፡ <b>2000 ብር</b>\n"
+        "• ዝርዝር፡ በ <b>2000 ብር</b> የሚያወጣ ጠንካራ Squad / አካውንት\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "1500": (
+        "🎮 <b>eFootball Account — 1500 ብር</b>\n\n"
+        "• ዋጋ፡ <b>1500 ብር</b>\n"
+        "• ዝርዝር፡ በ <b>1500 ብር</b> የሚያወጣ ጥሩ Squad / አካውንት\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "1000": (
+        "🎮 <b>eFootball Account — 1000 ብር</b>\n\n"
+        "• ዋጋ፡ <b>1000 ብር</b>\n"
+        "• ዝርዝር፡ በ <b>1000 ብር</b> የሚመጥን Squad / አካውንት\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "700": (
+        "🎮 <b>eFootball Account — 700 ብር</b>\n\n"
+        "• ዋጋ፡ <b>700 ብር</b>\n"
+        "• ዝርዝር፡ በ <b>700 ብር</b> የሚመጥን Squad / አካውንት\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "500": (
+        "🎮 <b>eFootball Account — 500 ብር</b>\n\n"
+        "• ዋጋ፡ <b>500 ብር</b>\n"
+        "• ዝርዝር፡ በ <b>500 ብር</b> የሚመጥን Squad / አካውንት\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+}
+
+TIKTOK_ACCOUNTS: dict[str, str] = {
+    "2000": (
+        "🎵 <b>TikTok Account — 2000 ብር</b>\n\n"
+        "• ዋጋ፡ <b>2000 ብር</b>\n"
+        "• Follower &amp; Like፡ በ <b>2000 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "1500": (
+        "🎵 <b>TikTok Account — 1500 ብር</b>\n\n"
+        "• ዋጋ፡ <b>1500 ብር</b>\n"
+        "• Follower &amp; Like፡ በ <b>1500 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "1000": (
+        "🎵 <b>TikTok Account — 1000 ብር</b>\n\n"
+        "• ዋጋ፡ <b>1000 ብር</b>\n"
+        "• Follower &amp; Like፡ በ <b>1000 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "700": (
+        "🎵 <b>TikTok Account — 700 ብር</b>\n\n"
+        "• ዋጋ፡ <b>700 ብር</b>\n"
+        "• Follower &amp; Like፡ በ <b>700 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+    "500": (
+        "🎵 <b>TikTok Account — 500 ብር</b>\n\n"
+        "• ዋጋ፡ <b>500 ብር</b>\n"
+        "• Follower &amp; Like፡ በ <b>500 ብር</b> የ Follower እና Like ብዛት የሚመጥን TikTok Account\n\n"
+        "ይህንን አካውንት ይገዛሉ?"
+    ),
+}
 
 FOOTBALL_PLAYER_BANK: list[tuple[str, list[str], str, str, str]] = [
     (
@@ -231,7 +335,7 @@ class _KeepAliveHandler(BaseHTTPRequestHandler):
         return
 
 
-def start_keepalive_server() -> None:
+def start_keep_alive_server() -> None:
     server = ThreadingHTTPServer(("0.0.0.0", PORT), _KeepAliveHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -1402,12 +1506,78 @@ def build_quiz_finished_keyboard() -> InlineKeyboardMarkup:
     )
 
 
+def build_exchange_games_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="⚽ DLS", callback_data="shop_ex_game:dls")],
+            [InlineKeyboardButton(text="🎮 eFootball", callback_data="shop_ex_game:efootball")],
+            [InlineKeyboardButton(text="🏆 FC", callback_data="shop_ex_game:fc")],
+            [InlineKeyboardButton(text="🏠 ወደ /start ተመለስ", callback_data="start_back_main")],
+        ]
+    )
+
+
+def build_payment_accounts_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(text="⚽ DLS Account", callback_data="shop_pay_acc:dls"),
+                InlineKeyboardButton(text="🎮 eFootball Account", callback_data="shop_pay_acc:efootball"),
+            ],
+            [
+                InlineKeyboardButton(text="🎵 TikTok Account", callback_data="shop_pay_acc:tiktok"),
+                InlineKeyboardButton(text="✈️ Telegram Account", callback_data="shop_pay_acc:telegram"),
+            ],
+            [
+                InlineKeyboardButton(text="📧 Google Account", callback_data="shop_pay_acc:google"),
+                InlineKeyboardButton(text="✅ Telegram Verified", callback_data="shop_pay_acc:tg_verified"),
+            ],
+            [InlineKeyboardButton(text="🏠 ወደ /start ተመለስ", callback_data="start_back_main")],
+        ]
+    )
+
+
+def build_birr_tiers_keyboard(prefix: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(text="2000 ብር", callback_data=f"shop_tier:{prefix}:2000"),
+                InlineKeyboardButton(text="1500 ብር", callback_data=f"shop_tier:{prefix}:1500"),
+            ],
+            [
+                InlineKeyboardButton(text="1000 ብር", callback_data=f"shop_tier:{prefix}:1000"),
+                InlineKeyboardButton(text="700 ብር", callback_data=f"shop_tier:{prefix}:700"),
+            ],
+            [
+                InlineKeyboardButton(text="500 ብር", callback_data=f"shop_tier:{prefix}:500"),
+            ],
+            [InlineKeyboardButton(text="⬅️ ወደ Payment ምርጫ", callback_data="shop_pay_menu")],
+        ]
+    )
+
+
+def build_yes_no_buy_keyboard(item_code: str, back_callback: str = "shop_pay_menu") -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(text="✅ አዎ", callback_data=f"shop_buy_yes:{item_code}"),
+                InlineKeyboardButton(text="❌ ይቅር", callback_data=f"shop_buy_no:{item_code}"),
+            ],
+            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data=back_callback)],
+        ]
+    )
+
+
 def build_start_keyboard(bot_username: str | None = None, is_private: bool = True) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = [
         [
             InlineKeyboardButton(text="🎮 መዝናኛ ጨዋታ", callback_data="game_lobby"),
             InlineKeyboardButton(text="📚 Help", callback_data="help_back"),
-        ]
+        ],
+        [
+            InlineKeyboardButton(text="🔄 Exchanging Tools (Admin)", callback_data="shop_ex_menu"),
+            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+        ],
     ]
     if is_private and bot_username:
         rows.append(
@@ -1465,6 +1635,12 @@ def build_main_help_keyboard() -> InlineKeyboardMarkup:
             for k in pair
         ]
         rows.append(row)
+    rows.append(
+        [
+            InlineKeyboardButton(text="🔄 Exchanging Tools (Admin)", callback_data="shop_ex_menu"),
+            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+        ]
+    )
     rows.append([InlineKeyboardButton(text="🏠 ወደ /start ተመለስ", callback_data="start_back_main")])
     return InlineKeyboardMarkup(rows)
 
@@ -2178,6 +2354,152 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if old_fb and old_fb.get("task") and not old_fb["task"].done() and not data.startswith("game_fb:"):
         old_fb["finished"] = True
         old_fb["task"].cancel()
+
+    # ---- Exchanging Tools (Admin) & Payment Flow ----
+    if data == "shop_ex_menu":
+        await query.answer()
+        await query.edit_message_text(
+            "🔄 <b>Exchanging Tools (Admin)</b>\n\n"
+            f"ከሰው ጋር እንደ <b>Admin</b> ሆኖ ለመቀያየር (Exchange) የሚፈልጉትን አካውንት ይምረጡ። "
+            f"ቦቱ ወደዚህ username ይልክዎታል፦ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>",
+            reply_markup=build_exchange_games_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("shop_ex_game:"):
+        await query.answer()
+        game_key = data.split(":", 1)[1]
+        game_labels = {
+            "dls": "DLS",
+            "efootball": "eFootball",
+            "fc": "FC",
+        }
+        game_name = game_labels.get(game_key, game_key.upper())
+        await query.edit_message_text(
+            f"🔄 <b>{esc(game_name)} Exchange (Admin)</b>\n\n"
+            f"የ <b>{esc(game_name)}</b> አካውንትዎን ከሰው ጋር እንደ <b>Admin</b> ሆኖ ለማቀያየር "
+            f"በቀጥታ ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ይሂዱና ያናግሩ፦\n\n"
+            f"👉 Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>",
+            reply_markup=build_exchange_games_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    if data == "shop_pay_menu":
+        await query.answer()
+        context.user_data["awaiting_payment_ss"] = None
+        await query.edit_message_text(
+            "💳 <b>Payment — አካውንት መግዛት</b>\n\n"
+            "መግዛት የሚፈልጉትን አካውንት ይምረጡ፦",
+            reply_markup=build_payment_accounts_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("shop_pay_acc:"):
+        await query.answer()
+        acc_type = data.split(":", 1)[1]
+        if acc_type == "dls":
+            await query.edit_message_text(
+                "⚽ <b>DLS Account</b>\n\n"
+                "የብር ምርጫ ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
+                reply_markup=build_birr_tiers_keyboard("dls"),
+                parse_mode="HTML",
+            )
+        elif acc_type == "efootball":
+            await query.edit_message_text(
+                "🎮 <b>eFootball Account</b>\n\n"
+                "የብር ምርጫ ይምረጡ (2000፣ 1500፣ 1000፣ 700፣ 500)፦",
+                reply_markup=build_birr_tiers_keyboard("efoot"),
+                parse_mode="HTML",
+            )
+        elif acc_type == "tiktok":
+            await query.edit_message_text(
+                "🎵 <b>TikTok Account</b>\n\n"
+                "በ <b>Follower</b> እና <b>Like</b> ብዛት የብር መጠኑን የሚመጥን አካውንት ይምረጡ፦",
+                reply_markup=build_birr_tiers_keyboard("tiktok"),
+                parse_mode="HTML",
+            )
+        elif acc_type == "telegram":
+            await query.edit_message_text(
+                "✈️ <b>Telegram Account</b>\n\n"
+                "የ Telegram Account ዝርዝርና ዋጋ ለማየት/ለመግዛት ይፈልጋሉ?\n"
+                "ይህንን አካውንት ይገዛሉ?",
+                reply_markup=build_yes_no_buy_keyboard("telegram_acc", "shop_pay_menu"),
+                parse_mode="HTML",
+            )
+        elif acc_type == "google":
+            await query.edit_message_text(
+                "📧 <b>Google Account</b>\n\n"
+                "የ Google Account ዝርዝርና ዋጋ ለማየት/ለመግዛት ይፈልጋሉ?\n"
+                "ይህንን አካውንት ይገዛሉ?",
+                reply_markup=build_yes_no_buy_keyboard("google_acc", "shop_pay_menu"),
+                parse_mode="HTML",
+            )
+        elif acc_type == "tg_verified":
+            await query.edit_message_text(
+                "✅ <b>Telegram Verified</b>\n\n"
+                "የ Telegram Verified አገልግሎት ይገዛሉ?",
+                reply_markup=build_yes_no_buy_keyboard("tg_verified", "shop_pay_menu"),
+                parse_mode="HTML",
+            )
+        return
+
+    if data.startswith("shop_tier:"):
+        await query.answer()
+        _, prefix, amount = data.split(":", 2)
+        if prefix == "dls":
+            detail_msg = DLS_SQUADS.get(
+                amount,
+                f"⚽ <b>DLS Team Squad — {esc(amount)} ብር</b>\n\nይህንን Squad ይገዛሉ?",
+            )
+            back_cb = "shop_pay_acc:dls"
+        elif prefix == "efoot":
+            detail_msg = EFOOTBALL_ACCOUNTS.get(
+                amount,
+                f"🎮 <b>eFootball Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+            )
+            back_cb = "shop_pay_acc:efootball"
+        else:
+            detail_msg = TIKTOK_ACCOUNTS.get(
+                amount,
+                f"🎵 <b>TikTok Account — {esc(amount)} ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+            )
+            back_cb = "shop_pay_acc:tiktok"
+
+        await query.edit_message_text(
+            detail_msg,
+            reply_markup=build_yes_no_buy_keyboard(f"{prefix}_{amount}", back_cb),
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("shop_buy_yes:"):
+        await query.answer()
+        item_code = data.split(":", 1)[1]
+        context.user_data["awaiting_payment_ss"] = item_code
+        await query.edit_message_text(
+            "📲 <b>በ Telebirr ያስገቡ</b>\n\n"
+            "የሚከተለውን ስልክ ቁጥር Copy አድርገው በቀጥታ ወደ <b>Telebirr</b> ውስጥ በመክተት ያስገቡ፦\n"
+            f"<code>{esc(TELEBIRR_PHONE)}</code>\n\n"
+            "ካስገቡ በኋላ የክፍያውን <b>Screenshot (SS)</b> እዚህ ይላኩ። "
+            f"መግባቱን ካረጋገጥን በኋላ ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> እንልክዎታለን ወይም "
+            "Team / Usernameዎን ተቀብለን <b>እንኳን ደስ አሎት</b> እንላለን።",
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("shop_buy_no:"):
+        await query.answer()
+        context.user_data["awaiting_payment_ss"] = None
+        await query.edit_message_text(
+            "❌ <b>ይቅር</b> — ግዢው ተሰርዟል።\n\n"
+            "ወደ ዋናው ምናሌ ለመመለስ <b>/start</b> ይላኩ።",
+            reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
+            parse_mode="HTML",
+        )
+        return
 
     if data == "group_rules_view":
         await query.answer()
@@ -3534,7 +3856,24 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
         return
     if update.effective_user:
         remember_user(update.effective_user)
+
+    # በግል ቻት (Private) ውስጥ የክፍያ Screenshot ሲጠበቅ
     if update.effective_chat.type == "private":
+        if context.user_data.get("awaiting_payment_ss"):
+            if update.message.photo or update.message.document:
+                context.user_data["awaiting_payment_ss"] = None
+                await update.message.reply_text(
+                    "✅ <b>Screenshot ደርሶናል!</b>\n\n"
+                    f"ክፍያው መግባቱ ሲረጋገጥ ወደ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> እንልክዎታለን ወይም "
+                    "Team / Usernameዎን ተቀብለን <b>እንኳን ደስ አሎት</b> እንላለን።\n\n"
+                    "🎉 <b>እንኳን ደስ አሎት!</b>",
+                    parse_mode="HTML",
+                )
+            else:
+                await update.message.reply_text(
+                    "📸 እባክዎ የ <b>Telebirr</b> ክፍያ <b>Screenshot (SS)</b> ፎቶ ይላኩ።",
+                    parse_mode="HTML",
+                )
         return
 
     text = update.message.text or update.message.caption or ""
@@ -3717,7 +4056,7 @@ def build_app():
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(
         CallbackQueryHandler(
-            help_callback_handler, pattern=r"^(help_|start_|game_|group_rules_view)"
+            help_callback_handler, pattern=r"^(help_|start_|game_|shop_|group_rules_view)"
         )
     )
 
@@ -3775,7 +4114,8 @@ def build_app():
     )
     app.add_handler(
         MessageHandler(
-            (filters.TEXT | filters.CAPTION | filters.PHOTO | filters.VIDEO) & ~filters.COMMAND,
+            (filters.TEXT | filters.CAPTION | filters.PHOTO | filters.VIDEO | filters.Document.ALL)
+            & ~filters.COMMAND,
             message_guard_filter,
         )
     )
