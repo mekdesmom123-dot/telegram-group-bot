@@ -9,11 +9,9 @@ import random
 import re
 import shlex
 import sqlite3
-import struct
 import threading
 import time
 import urllib.request
-import zlib
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -69,43 +67,6 @@ BILGINA_LONKO_PATTERN = re.compile(
     r")",
     re.IGNORECASE,
 )
-
-
-def _make_visible_png_bytes(width: int = 800, height: int = 450, seed: int = 0) -> bytes:
-    """ከተጠቃሚው ምስል ባይገባም እንኳ በቀጥታ በኮድ የሚሰራ የሚታይ PNG ምስል ይፈጥራል።"""
-
-    def _chunk(chunk_type: bytes, data: bytes) -> bytes:
-        crc = zlib.crc32(chunk_type + data) & 0xFFFFFFFF
-        return struct.pack("!I", len(data)) + chunk_type + data + struct.pack("!I", crc)
-
-    shift = (seed * 37) % 120
-    raw_rows = bytearray()
-    for y in range(height):
-        raw_rows.append(0)
-        v_ratio = y / max(1, height - 1)
-        for x in range(width):
-            h_ratio = x / max(1, width - 1)
-            r = (24 + shift + int(170 * h_ratio)) % 256
-            g = (48 + (shift // 2) + int(145 * (1.0 - v_ratio))) % 256
-            b = (92 + shift + int(140 * v_ratio)) % 256
-            raw_rows.extend((r, g, b))
-
-    ihdr = struct.pack("!IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    idat = zlib.compress(bytes(raw_rows), level=6)
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + _chunk(b"IHDR", ihdr)
-        + _chunk(b"IDAT", idat)
-        + _chunk(b"IEND", b"")
-    )
-
-
-def _fallback_photo_bytesio(label: str, filename: str = "team.png", seed: int = 0) -> io.BytesIO:
-    bio = io.BytesIO(_make_visible_png_bytes(seed=seed))
-    bio.name = filename
-    bio.seek(0)
-    return bio
-
 
 PHOTO_B64_2000_DLS: str = ""
 PHOTO_B64_2000_EFOOT: str = ""
@@ -297,7 +258,6 @@ async def _send_demo_screenshot_item(
 ) -> None:
     photo_sources = PAYMENT_DEMO_ALBUMS.get(item_code) or []
     valid_b64_list = [u.strip() for u in photo_sources if _has_embedded_photo(u)]
-    seed_val = abs(hash(item_code)) % 100
 
     if len(valid_b64_list) > 1:
         try:
@@ -318,18 +278,21 @@ async def _send_demo_screenshot_item(
         except Exception as exc:
             logging.warning(f"Demo screenshot album failed for {item_code}: {exc}")
 
-    bio = (
-        _decode_b64_to_bytesio(valid_b64_list[0], filename=f"{item_code}.jpg")
-        if len(valid_b64_list) >= 1
-        else None
-    )
-    if bio is None:
-        bio = _fallback_photo_bytesio(item_code, filename=f"{item_code}.png", seed=seed_val)
+    if len(valid_b64_list) >= 1:
+        bio = _decode_b64_to_bytesio(valid_b64_list[0], filename=f"{item_code}.jpg")
+        if bio is not None:
+            await context.bot.send_photo(
+                chat_id=chat_id,
+                photo=bio,
+                caption=caption,
+                reply_markup=markup,
+                parse_mode="HTML",
+            )
+            return
 
-    await context.bot.send_photo(
+    await context.bot.send_message(
         chat_id=chat_id,
-        photo=bio,
-        caption=caption,
+        text=caption,
         reply_markup=markup,
         parse_mode="HTML",
     )
@@ -1123,16 +1086,19 @@ async def _send_football_photo_or_text(
     photo_b64: str | None,
     caption: str,
     markup: InlineKeyboardMarkup,
-    seed: int = 0,
 ):
     bio = _decode_b64_to_bytesio(photo_b64, filename="player.jpg")
-    if bio is None:
-        bio = _fallback_photo_bytesio("player", filename="player.png", seed=seed)
-
-    return await context.bot.send_photo(
+    if bio is not None:
+        return await context.bot.send_photo(
+            chat_id=user_id,
+            photo=bio,
+            caption=caption,
+            reply_markup=markup,
+            parse_mode="HTML",
+        )
+    return await context.bot.send_message(
         chat_id=user_id,
-        photo=bio,
-        caption=caption,
+        text=caption,
         reply_markup=markup,
         parse_mode="HTML",
     )
@@ -1156,7 +1122,7 @@ async def _launch_private_football_game(
     session = {
         "chat_id": user_id,
         "message_id": 0,
-        "has_photo": True,
+        "has_photo": False,
         "token": 1,
         "lang": lang,
         "q_idx": q_idx,
@@ -1181,7 +1147,6 @@ async def _launch_private_football_game(
         photo_b64=photo_b64,
         caption=caption,
         markup=markup,
-        seed=q_idx + 1,
     )
 
     session["message_id"] = sent.message_id
@@ -1256,7 +1221,6 @@ async def _replace_football_message_with_photo_or_text(
         photo_b64=photo_b64,
         caption=caption,
         markup=markup,
-        seed=int(session.get("q_idx") or 0) + 1,
     )
     session["message_id"] = sent.message_id
     session["has_photo"] = bool(sent.photo)
@@ -1288,7 +1252,7 @@ async def _advance_to_next_football_step(
             session=session,
             caption=summary,
             markup=build_football_finished_keyboard(),
-            force_text_only=False,
+            force_text_only=True,
         )
         return
 
@@ -3861,21 +3825,33 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
         if pending_item:
             if update.message.photo or update.message.document:
                 context.user_data["awaiting_payment_ss"] = None
-                context.user_data["awaiting_delivery_target"] = pending_item
-                if _needs_team_instead_of_username(pending_item):
-                    ask_target = (
-                        "✅ ብሩ ገብቷል።\n\n"
-                        "የ <b>Team</b> ስም/መረጃዎን ይስጡ።"
+                sender = update.effective_user
+                sender_info = (
+                    f"@{sender.username}"
+                    if sender and sender.username
+                    else f"{sender.first_name if sender else 'User'} ({sender.id if sender else ''})"
+                )
+                try:
+                    await context.bot.send_message(
+                        chat_id=ADMIN_EXCHANGE_USERNAME,
+                        text=(
+                            f"🧾 <b>የክፍያ Screenshot ለማረጋገጥ ({esc(pending_item)})</b>\n"
+                            f"• ከ፡ {esc(sender_info)}"
+                        ),
+                        parse_mode="HTML",
                     )
-                else:
-                    ask_target = (
-                        "✅ ብሩ ገብቷል።\n\n"
-                        "የ <b>Username</b>ዎን ይስጡ።"
-                    )
-                await update.message.reply_text(ask_target, parse_mode="HTML")
+                    await update.message.forward(chat_id=ADMIN_EXCHANGE_USERNAME)
+                except Exception as exc:
+                    logging.warning(f"Forward payment proof to {ADMIN_EXCHANGE_USERNAME} failed: {exc}")
+
+                await update.message.reply_text(
+                    f"⏳ የላኩት Screenshot ለ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ተልኳል።\n"
+                    "Admin ክፍያውን ካረጋገጠ በኋላ ያገኛሉ። (በውሸት የተላከ ክፍያ አይጸድቅም።)",
+                    parse_mode="HTML",
+                )
             else:
                 await update.message.reply_text(
-                    "❌ የተሳሳተ ነው — ብሩ አልገባም። የ <b>Screenshot</b> ፎቶ ይላኩና ደግመው ይሞክሩ።",
+                    "❌ እባክዎን የ Telebirr ክፍያ <b>Screenshot ፎቶ</b> ይላኩ።",
                     parse_mode="HTML",
                 )
             return
