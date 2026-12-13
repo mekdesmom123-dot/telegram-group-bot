@@ -66,115 +66,115 @@ BILGINA_LONKO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# Exact 9 uploaded photos mapped strictly by price tier (2000 -> 1500 -> 1000 -> 700 -> 500)
-PHOTO_DLS_2000 = "1000015666_2.jpg"
-PHOTO_DLS_700_A = "1000015674.jpg"
-PHOTO_DLS_500_A = "1000015676_2.jpg"
-PHOTO_DLS_700_B = "1000015673_2.jpg"
-PHOTO_DLS_500_B = "1000015670_2.jpg"
-PHOTO_DLS_500_C = "1000015669_2.jpg"
-PHOTO_EFOOT_1000 = "1000015682.jpg"
-PHOTO_EFOOT_2000 = "1000015679_2.jpg"
-PHOTO_EFOOT_1500_A = "1000015678_2.jpg"
-PHOTO_EFOOT_1500_B = "1000015680.jpg"
+# የላክሃቸውን 9 ፎቶዎች ቀጥተኛ የምስል URL (https://.../photo.jpg) እዚህ አስገባ
+PHOTO_URL_2000_DLS = ""       # የላክከው ከፍተኛው DLS ፎቶ direct image URL
+PHOTO_URL_2000_EFOOT = ""     # የላክከው 3261 eFootball ፎቶ direct image URL
+PHOTO_URL_1500_EFOOT_A = ""   # የላክከው 3256 eFootball ፎቶ #1 direct image URL
+PHOTO_URL_1500_EFOOT_B = ""   # የላክከው 3256 eFootball ፎቶ #2 direct image URL
+PHOTO_URL_1000_EFOOT = ""     # የላክከው 3173 eFootball ፎቶ direct image URL
+PHOTO_URL_700_DLS_A = ""      # የላክከው DLS 700 ፎቶ #1 direct image URL
+PHOTO_URL_700_DLS_B = ""      # የላክከው DLS 700 ፎቶ #2 direct image URL
+PHOTO_URL_500_DLS_A = ""      # የላክከው DLS 500 ፎቶ #1 direct image URL
+PHOTO_URL_500_DLS_B = ""      # የላክከው DLS 500 ፎቶ #2 direct image URL
+PHOTO_URL_500_DLS_C = ""      # የላክከው DLS 500 ፎቶ #3 direct image URL
 
 PAYMENT_DEMO_ALBUMS: dict[str, list[str]] = {
-    "dls_2000": [PHOTO_DLS_2000],
-    "dls_1500": [PHOTO_DLS_2000],
-    "dls_1000": [PHOTO_DLS_700_A],
-    "dls_700": [PHOTO_DLS_700_A, PHOTO_DLS_700_B],
-    "dls_500": [PHOTO_DLS_500_A, PHOTO_DLS_500_B, PHOTO_DLS_500_C],
-    "efoot_2000": [PHOTO_EFOOT_2000],
-    "efoot_1500": [PHOTO_EFOOT_1500_A, PHOTO_EFOOT_1500_B],
-    "efoot_1000": [PHOTO_EFOOT_1000],
-    "efoot_700": [PHOTO_EFOOT_1000],
-    "efoot_500": [PHOTO_EFOOT_1000],
-    "tiktok_2000": [PHOTO_DLS_2000],
-    "tiktok_1500": [PHOTO_EFOOT_1500_A],
-    "tiktok_1000": [PHOTO_DLS_700_B],
-    "tiktok_700": [PHOTO_DLS_500_B],
-    "tiktok_500": [PHOTO_DLS_500_C],
-    "google_acc": [PHOTO_DLS_700_B],
-    "telegram_acc": [PHOTO_DLS_500_B],
-    "tg_verified": [PHOTO_EFOOT_1500_A],
+    "dls_2000": [PHOTO_URL_2000_DLS],
+    "dls_1500": [PHOTO_URL_2000_DLS],
+    "dls_1000": [PHOTO_URL_700_DLS_A],
+    "dls_700": [PHOTO_URL_700_DLS_A, PHOTO_URL_700_DLS_B],
+    "dls_500": [PHOTO_URL_500_DLS_A, PHOTO_URL_500_DLS_B, PHOTO_URL_500_DLS_C],
+    "efoot_2000": [PHOTO_URL_2000_EFOOT],
+    "efoot_1500": [PHOTO_URL_1500_EFOOT_A, PHOTO_URL_1500_EFOOT_B],
+    "efoot_1000": [PHOTO_URL_1000_EFOOT],
+    "efoot_700": [PHOTO_URL_1000_EFOOT],
+    "efoot_500": [PHOTO_URL_1000_EFOOT],
+    "tiktok_2000": [PHOTO_URL_2000_DLS],
+    "tiktok_1500": [PHOTO_URL_1500_EFOOT_A],
+    "tiktok_1000": [PHOTO_URL_700_DLS_B],
+    "tiktok_700": [PHOTO_URL_500_DLS_B],
+    "tiktok_500": [PHOTO_URL_500_DLS_C],
+    "google_acc": [PHOTO_URL_700_DLS_B],
+    "telegram_acc": [PHOTO_URL_500_DLS_B],
+    "tg_verified": [PHOTO_URL_1500_EFOOT_A],
 }
 
 DLS_SQUADS: dict[str, str] = {
-    "2000": "⚽ <b>DLS Team — 2000 ብር</b>\nናሙና Screenshot (<code>1000015666_2.jpg</code> — Top 96 Squad)\n\nይህንን Team ይገዛሉ?",
-    "1500": "⚽ <b>DLS Team — 1500 ብር</b>\nናሙና Screenshot\n\nይህንን Team ይገዛሉ?",
-    "1000": "⚽ <b>DLS Team — 1000 ብር</b>\nናሙና Screenshot\n\nይህንን Team ይገዛሉ?",
-    "700": "⚽ <b>DLS Team — 700 ብር</b>\nናሙና Screenshot (<code>1000015674.jpg</code>, <code>1000015673_2.jpg</code>)\n\nይህንን Team ይገዛሉ?",
-    "500": "⚽ <b>DLS Team — 500 ብር</b>\nናሙና Screenshot (<code>1000015676_2.jpg</code>, <code>1000015670_2.jpg</code>, <code>1000015669_2.jpg</code>)\n\nይህንን Team ይገዛሉ?",
+    "2000": "⚽ <b>DLS Team — 2000 ብር</b>\n\nይህንን Team ይገዛሉ?",
+    "1500": "⚽ <b>DLS Team — 1500 ብር</b>\n\nይህንን Team ይገዛሉ?",
+    "1000": "⚽ <b>DLS Team — 1000 ብር</b>\n\nይህንን Team ይገዛሉ?",
+    "700": "⚽ <b>DLS Team — 700 ብር</b>\n\nይህንን Team ይገዛሉ?",
+    "500": "⚽ <b>DLS Team — 500 ብር</b>\n\nይህንን Team ይገዛሉ?",
 }
 
 EFOOTBALL_ACCOUNTS: dict[str, str] = {
-    "2000": "🎮 <b>eFootball Account — 2000 ብር</b>\nናሙና Screenshot (<code>1000015679_2.jpg</code> — 3261 Strength)\n\nይህንን አካውንት ይገዛሉ?",
-    "1500": "🎮 <b>eFootball Account — 1500 ብር</b>\nናሙና Screenshot (<code>1000015678_2.jpg</code>, <code>1000015680.jpg</code> — 3256 Strength)\n\nይህንን አካውንት ይገዛሉ?",
-    "1000": "🎮 <b>eFootball Account — 1000 ብር</b>\nናሙና Screenshot (<code>1000015682.jpg</code> — 3173 Strength)\n\nይህንን አካውንት ይገዛሉ?",
-    "700": "🎮 <b>eFootball Account — 700 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
-    "500": "🎮 <b>eFootball Account — 500 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+    "2000": "🎮 <b>eFootball Account — 2000 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "1500": "🎮 <b>eFootball Account — 1500 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "1000": "🎮 <b>eFootball Account — 1000 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "700": "🎮 <b>eFootball Account — 700 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "500": "🎮 <b>eFootball Account — 500 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
 }
 
 TIKTOK_ACCOUNTS: dict[str, str] = {
-    "2000": "🎵 <b>TikTok Account — 2000 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
-    "1500": "🎵 <b>TikTok Account — 1500 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
-    "1000": "🎵 <b>TikTok Account — 1000 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
-    "700": "🎵 <b>TikTok Account — 700 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
-    "500": "🎵 <b>TikTok Account — 500 ብር</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+    "2000": "🎵 <b>TikTok Account — 2000 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "1500": "🎵 <b>TikTok Account — 1500 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "1000": "🎵 <b>TikTok Account — 1000 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "700": "🎵 <b>TikTok Account — 700 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
+    "500": "🎵 <b>TikTok Account — 500 ብር</b>\n\nይህንን አካውንት ይገዛሉ?",
 }
 
 FOOTBALL_PLAYER_BANK: list[tuple[str | None, list[str], str, str, str]] = [
     (
-        PHOTO_DLS_2000,
+        PHOTO_URL_2000_DLS,
         ["Erling Haaland", "Vinícius Júnior", "Lamine Yamal", "Pedri"],
         "Erling Haaland",
         "🇳🇴 ኖርዌይ · #96 CF · DLS Squad",
         "🇳🇴 Norway · #96 CF · DLS Squad",
     ),
     (
-        PHOTO_EFOOT_2000,
+        PHOTO_URL_2000_EFOOT,
         ["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Rodri"],
         "Cristiano Ronaldo",
         "🇵🇹 ፖርቱጋል · #108 CF · eFootball 3261",
         "🇵🇹 Portugal · #108 CF · eFootball 3261",
     ),
     (
-        PHOTO_DLS_700_A,
+        PHOTO_URL_700_DLS_A,
         ["Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé", "Rodri"],
         "Lionel Messi",
         "🇦🇷 አርጀንቲና · #91 SS · DLS Reserves",
         "🇦🇷 Argentina · #91 SS · DLS Reserves",
     ),
     (
-        PHOTO_DLS_700_B,
+        PHOTO_URL_700_DLS_B,
         ["Kevin De Bruyne", "Rodri", "Kylian Mbappé", "Vinícius Júnior"],
         "Kevin De Bruyne",
         "🇧🇪 ቤልጂየም · #96 AM · DLS Squad",
         "🇧🇪 Belgium · #96 AM · DLS Squad",
     ),
     (
-        PHOTO_EFOOT_1500_A,
+        PHOTO_URL_1500_EFOOT_A,
         ["Bukayo Saka", "Vinícius Júnior", "Rodri", "Lionel Messi"],
         "Bukayo Saka",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #104 RWF · eFootball 3256",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · #104 RWF · eFootball 3256",
     ),
     (
-        PHOTO_EFOOT_1000,
+        PHOTO_URL_1000_EFOOT,
         ["Ronaldinho", "Kylian Mbappé", "Lionel Messi", "Bukayo Saka"],
         "Ronaldinho",
         "🇧🇷 ብራዚል · #105 SS · eFootball 3173",
         "🇧🇷 Brazil · #105 SS · eFootball 3173",
     ),
     (
-        PHOTO_DLS_500_B,
+        PHOTO_URL_500_DLS_B,
         ["Kylian Mbappé", "Erling Haaland", "Mohamed Salah", "Rodri"],
         "Kylian Mbappé",
         "🇫🇷 ፈረንሳይ · #90 CF · DLS Squad",
         "🇫🇷 France · #90 CF · DLS Squad",
     ),
     (
-        PHOTO_DLS_500_C,
+        PHOTO_URL_500_DLS_C,
         ["Jude Bellingham", "Federico Valverde", "Erling Haaland", "Alisson"],
         "Jude Bellingham",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #89 AM · DLS Subs",
@@ -223,13 +223,21 @@ def _needs_team_instead_of_username(item_code: str) -> bool:
     return item_code.startswith("dls_")
 
 
+def _is_valid_media_source(src: str | None) -> bool:
+    if not src:
+        return False
+    s = src.strip()
+    return s.startswith(("http://", "https://")) or os.path.isfile(s)
+
+
 def _resolve_photo_media(photo_path: str):
     if not photo_path:
         return None
-    if photo_path.startswith(("http://", "https://")):
-        return photo_path
-    if os.path.isfile(photo_path):
-        return open(photo_path, "rb")
+    s = photo_path.strip()
+    if s.startswith(("http://", "https://")):
+        return s
+    if os.path.isfile(s):
+        return open(s, "rb")
     return None
 
 
@@ -241,9 +249,7 @@ async def _send_demo_screenshot_item(
     markup: InlineKeyboardMarkup,
 ) -> None:
     photo_sources = PAYMENT_DEMO_ALBUMS.get(item_code) or []
-    valid_sources = [
-        u for u in photo_sources if u and (u.startswith(("http://", "https://")) or os.path.isfile(u))
-    ]
+    valid_sources = [u.strip() for u in photo_sources if _is_valid_media_source(u)]
     opened_files = []
     try:
         if len(valid_sources) > 1:
@@ -917,11 +923,7 @@ def _pick_football_player_item(
     shuffled = list(raw_players)
     random.shuffle(shuffled)
     correct_idx = shuffled.index(correct_player)
-    valid_photo = (
-        photo_src
-        if photo_src and (photo_src.startswith(("http://", "https://")) or os.path.isfile(photo_src))
-        else None
-    )
+    valid_photo = photo_src.strip() if _is_valid_media_source(photo_src) else None
     return q_idx, valid_photo, shuffled, correct_idx, clue_am, clue_en
 
 
@@ -2379,7 +2381,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 context=context,
                 chat_id=query.message.chat_id,
                 item_code="telegram_acc",
-                caption="✈️ <b>Telegram Account</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+                caption="✈️ <b>Telegram Account</b>\n\nይህንን አካውንት ይገዛሉ?",
                 markup=build_yes_no_buy_keyboard("telegram_acc", "shop_pay_menu"),
             )
         elif acc_type == "google":
@@ -2391,7 +2393,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 context=context,
                 chat_id=query.message.chat_id,
                 item_code="google_acc",
-                caption="📧 <b>Google Account</b>\nናሙና Screenshot\n\nይህንን አካውንት ይገዛሉ?",
+                caption="📧 <b>Google Account</b>\n\nይህንን አካውንት ይገዛሉ?",
                 markup=build_yes_no_buy_keyboard("google_acc", "shop_pay_menu"),
             )
         elif acc_type == "tg_verified":
@@ -2403,7 +2405,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 context=context,
                 chat_id=query.message.chat_id,
                 item_code="tg_verified",
-                caption="✅ <b>Telegram Verified</b>\nናሙና Screenshot\n\nይህንን አገልግሎት ይገዛሉ?",
+                caption="✅ <b>Telegram Verified</b>\n\nይህንን አገልግሎት ይገዛሉ?",
                 markup=build_yes_no_buy_keyboard("tg_verified", "shop_pay_menu"),
             )
         return
