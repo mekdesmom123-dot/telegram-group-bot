@@ -68,33 +68,45 @@ BILGINA_LONKO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# የራስዎን ፎቶዎች base64 (ያለ data:image/... prefix ወይም ከእሱ ጋር) ከዚህ በታች ያስገቡ
 PHOTO_B64_2000_DLS: str = ""
-PHOTO_B64_2000_EFOOT: str = ""
-PHOTO_B64_1500_EFOOT_A: str = ""
-PHOTO_B64_1500_EFOOT_B: str = ""
-PHOTO_B64_1000_EFOOT: str = ""
+PHOTO_B64_1500_DLS: str = ""
+PHOTO_B64_1000_DLS: str = ""
 PHOTO_B64_700_DLS_A: str = ""
 PHOTO_B64_700_DLS_B: str = ""
 PHOTO_B64_500_DLS_A: str = ""
 PHOTO_B64_500_DLS_B: str = ""
 PHOTO_B64_500_DLS_C: str = ""
 
+PHOTO_B64_2000_EFOOT: str = ""
+PHOTO_B64_1500_EFOOT_A: str = ""
+PHOTO_B64_1500_EFOOT_B: str = ""
+PHOTO_B64_1000_EFOOT: str = ""
+PHOTO_B64_700_EFOOT: str = ""
+PHOTO_B64_500_EFOOT: str = ""
+
+PHOTO_B64_TIKTOK_2000: str = ""
+PHOTO_B64_TIKTOK_1500: str = ""
+PHOTO_B64_TIKTOK_1000: str = ""
+PHOTO_B64_TIKTOK_700: str = ""
+PHOTO_B64_TIKTOK_500: str = ""
+
 PAYMENT_DEMO_ALBUMS: dict[str, list[str]] = {
     "dls_2000": [PHOTO_B64_2000_DLS],
-    "dls_1500": [PHOTO_B64_2000_DLS],
-    "dls_1000": [PHOTO_B64_700_DLS_A],
+    "dls_1500": [PHOTO_B64_1500_DLS],
+    "dls_1000": [PHOTO_B64_1000_DLS],
     "dls_700": [PHOTO_B64_700_DLS_A, PHOTO_B64_700_DLS_B],
     "dls_500": [PHOTO_B64_500_DLS_A, PHOTO_B64_500_DLS_B, PHOTO_B64_500_DLS_C],
     "efoot_2000": [PHOTO_B64_2000_EFOOT],
     "efoot_1500": [PHOTO_B64_1500_EFOOT_A, PHOTO_B64_1500_EFOOT_B],
     "efoot_1000": [PHOTO_B64_1000_EFOOT],
-    "efoot_700": [PHOTO_B64_1000_EFOOT],
-    "efoot_500": [PHOTO_B64_1000_EFOOT],
-    "tiktok_2000": [PHOTO_B64_2000_DLS],
-    "tiktok_1500": [PHOTO_B64_1500_EFOOT_A],
-    "tiktok_1000": [PHOTO_B64_700_DLS_B],
-    "tiktok_700": [PHOTO_B64_500_DLS_B],
-    "tiktok_500": [PHOTO_B64_500_DLS_C],
+    "efoot_700": [PHOTO_B64_700_EFOOT],
+    "efoot_500": [PHOTO_B64_500_EFOOT],
+    "tiktok_2000": [PHOTO_B64_TIKTOK_2000],
+    "tiktok_1500": [PHOTO_B64_TIKTOK_1500],
+    "tiktok_1000": [PHOTO_B64_TIKTOK_1000],
+    "tiktok_700": [PHOTO_B64_TIKTOK_700],
+    "tiktok_500": [PHOTO_B64_TIKTOK_500],
     "google_acc": [PHOTO_B64_700_DLS_B],
     "telegram_acc": [PHOTO_B64_500_DLS_B],
     "tg_verified": [PHOTO_B64_1500_EFOOT_A],
