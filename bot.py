@@ -1,5 +1,7 @@
 import asyncio
+import base64
 import html
+import io
 import json
 import logging
 import os
@@ -66,37 +68,37 @@ BILGINA_LONKO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# የላክሃቸውን 9 ፎቶዎች ቀጥተኛ የምስል URL (https://.../photo.jpg) እዚህ አስገባ
-PHOTO_URL_2000_DLS = ""       # የላክከው ከፍተኛው DLS ፎቶ direct image URL
-PHOTO_URL_2000_EFOOT = ""     # የላክከው 3261 eFootball ፎቶ direct image URL
-PHOTO_URL_1500_EFOOT_A = ""   # የላክከው 3256 eFootball ፎቶ #1 direct image URL
-PHOTO_URL_1500_EFOOT_B = ""   # የላክከው 3256 eFootball ፎቶ #2 direct image URL
-PHOTO_URL_1000_EFOOT = ""     # የላክከው 3173 eFootball ፎቶ direct image URL
-PHOTO_URL_700_DLS_A = ""      # የላክከው DLS 700 ፎቶ #1 direct image URL
-PHOTO_URL_700_DLS_B = ""      # የላክከው DLS 700 ፎቶ #2 direct image URL
-PHOTO_URL_500_DLS_A = ""      # የላክከው DLS 500 ፎቶ #1 direct image URL
-PHOTO_URL_500_DLS_B = ""      # የላክከው DLS 500 ፎቶ #2 direct image URL
-PHOTO_URL_500_DLS_C = ""      # የላክከው DLS 500 ፎቶ #3 direct image URL
+# እያንዳንዱን ፎቶ ወደ Base64 ቀይረህ እዚህ አስገባ (URL አያስፈልግም)
+PHOTO_B64_2000_DLS: str = ""
+PHOTO_B64_2000_EFOOT: str = ""
+PHOTO_B64_1500_EFOOT_A: str = ""
+PHOTO_B64_1500_EFOOT_B: str = ""
+PHOTO_B64_1000_EFOOT: str = ""
+PHOTO_B64_700_DLS_A: str = ""
+PHOTO_B64_700_DLS_B: str = ""
+PHOTO_B64_500_DLS_A: str = ""
+PHOTO_B64_500_DLS_B: str = ""
+PHOTO_B64_500_DLS_C: str = ""
 
 PAYMENT_DEMO_ALBUMS: dict[str, list[str]] = {
-    "dls_2000": [PHOTO_URL_2000_DLS],
-    "dls_1500": [PHOTO_URL_2000_DLS],
-    "dls_1000": [PHOTO_URL_700_DLS_A],
-    "dls_700": [PHOTO_URL_700_DLS_A, PHOTO_URL_700_DLS_B],
-    "dls_500": [PHOTO_URL_500_DLS_A, PHOTO_URL_500_DLS_B, PHOTO_URL_500_DLS_C],
-    "efoot_2000": [PHOTO_URL_2000_EFOOT],
-    "efoot_1500": [PHOTO_URL_1500_EFOOT_A, PHOTO_URL_1500_EFOOT_B],
-    "efoot_1000": [PHOTO_URL_1000_EFOOT],
-    "efoot_700": [PHOTO_URL_1000_EFOOT],
-    "efoot_500": [PHOTO_URL_1000_EFOOT],
-    "tiktok_2000": [PHOTO_URL_2000_DLS],
-    "tiktok_1500": [PHOTO_URL_1500_EFOOT_A],
-    "tiktok_1000": [PHOTO_URL_700_DLS_B],
-    "tiktok_700": [PHOTO_URL_500_DLS_B],
-    "tiktok_500": [PHOTO_URL_500_DLS_C],
-    "google_acc": [PHOTO_URL_700_DLS_B],
-    "telegram_acc": [PHOTO_URL_500_DLS_B],
-    "tg_verified": [PHOTO_URL_1500_EFOOT_A],
+    "dls_2000": [PHOTO_B64_2000_DLS],
+    "dls_1500": [PHOTO_B64_2000_DLS],
+    "dls_1000": [PHOTO_B64_700_DLS_A],
+    "dls_700": [PHOTO_B64_700_DLS_A, PHOTO_B64_700_DLS_B],
+    "dls_500": [PHOTO_B64_500_DLS_A, PHOTO_B64_500_DLS_B, PHOTO_B64_500_DLS_C],
+    "efoot_2000": [PHOTO_B64_2000_EFOOT],
+    "efoot_1500": [PHOTO_B64_1500_EFOOT_A, PHOTO_B64_1500_EFOOT_B],
+    "efoot_1000": [PHOTO_B64_1000_EFOOT],
+    "efoot_700": [PHOTO_B64_1000_EFOOT],
+    "efoot_500": [PHOTO_B64_1000_EFOOT],
+    "tiktok_2000": [PHOTO_B64_2000_DLS],
+    "tiktok_1500": [PHOTO_B64_1500_EFOOT_A],
+    "tiktok_1000": [PHOTO_B64_700_DLS_B],
+    "tiktok_700": [PHOTO_B64_500_DLS_B],
+    "tiktok_500": [PHOTO_B64_500_DLS_C],
+    "google_acc": [PHOTO_B64_700_DLS_B],
+    "telegram_acc": [PHOTO_B64_500_DLS_B],
+    "tg_verified": [PHOTO_B64_1500_EFOOT_A],
 }
 
 DLS_SQUADS: dict[str, str] = {
@@ -125,56 +127,56 @@ TIKTOK_ACCOUNTS: dict[str, str] = {
 
 FOOTBALL_PLAYER_BANK: list[tuple[str | None, list[str], str, str, str]] = [
     (
-        PHOTO_URL_2000_DLS,
+        PHOTO_B64_2000_DLS,
         ["Erling Haaland", "Vinícius Júnior", "Lamine Yamal", "Pedri"],
         "Erling Haaland",
         "🇳🇴 ኖርዌይ · #96 CF · DLS Squad",
         "🇳🇴 Norway · #96 CF · DLS Squad",
     ),
     (
-        PHOTO_URL_2000_EFOOT,
+        PHOTO_B64_2000_EFOOT,
         ["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Rodri"],
         "Cristiano Ronaldo",
         "🇵🇹 ፖርቱጋል · #108 CF · eFootball 3261",
         "🇵🇹 Portugal · #108 CF · eFootball 3261",
     ),
     (
-        PHOTO_URL_700_DLS_A,
+        PHOTO_B64_700_DLS_A,
         ["Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé", "Rodri"],
         "Lionel Messi",
         "🇦🇷 አርጀንቲና · #91 SS · DLS Reserves",
         "🇦🇷 Argentina · #91 SS · DLS Reserves",
     ),
     (
-        PHOTO_URL_700_DLS_B,
+        PHOTO_B64_700_DLS_B,
         ["Kevin De Bruyne", "Rodri", "Kylian Mbappé", "Vinícius Júnior"],
         "Kevin De Bruyne",
         "🇧🇪 ቤልጂየም · #96 AM · DLS Squad",
         "🇧🇪 Belgium · #96 AM · DLS Squad",
     ),
     (
-        PHOTO_URL_1500_EFOOT_A,
+        PHOTO_B64_1500_EFOOT_A,
         ["Bukayo Saka", "Vinícius Júnior", "Rodri", "Lionel Messi"],
         "Bukayo Saka",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #104 RWF · eFootball 3256",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · #104 RWF · eFootball 3256",
     ),
     (
-        PHOTO_URL_1000_EFOOT,
+        PHOTO_B64_1000_EFOOT,
         ["Ronaldinho", "Kylian Mbappé", "Lionel Messi", "Bukayo Saka"],
         "Ronaldinho",
         "🇧🇷 ብራዚል · #105 SS · eFootball 3173",
         "🇧🇷 Brazil · #105 SS · eFootball 3173",
     ),
     (
-        PHOTO_URL_500_DLS_B,
+        PHOTO_B64_500_DLS_B,
         ["Kylian Mbappé", "Erling Haaland", "Mohamed Salah", "Rodri"],
         "Kylian Mbappé",
         "🇫🇷 ፈረንሳይ · #90 CF · DLS Squad",
         "🇫🇷 France · #90 CF · DLS Squad",
     ),
     (
-        PHOTO_URL_500_DLS_C,
+        PHOTO_B64_500_DLS_C,
         ["Jude Bellingham", "Federico Valverde", "Erling Haaland", "Alisson"],
         "Jude Bellingham",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #89 AM · DLS Subs",
@@ -223,22 +225,29 @@ def _needs_team_instead_of_username(item_code: str) -> bool:
     return item_code.startswith("dls_")
 
 
-def _is_valid_media_source(src: str | None) -> bool:
-    if not src:
-        return False
-    s = src.strip()
-    return s.startswith(("http://", "https://")) or os.path.isfile(s)
-
-
-def _resolve_photo_media(photo_path: str):
-    if not photo_path:
+def _decode_b64_to_bytesio(b64_str: str | None, filename: str = "photo.jpg") -> io.BytesIO | None:
+    if not b64_str:
         return None
-    s = photo_path.strip()
-    if s.startswith(("http://", "https://")):
-        return s
-    if os.path.isfile(s):
-        return open(s, "rb")
-    return None
+    raw = b64_str.strip()
+    if not raw:
+        return None
+    if "," in raw and raw.startswith("data:"):
+        raw = raw.split(",", 1)[1].strip()
+    try:
+        img_bytes = base64.b64decode(raw, validate=False)
+        if not img_bytes:
+            return None
+        bio = io.BytesIO(img_bytes)
+        bio.name = filename
+        bio.seek(0)
+        return bio
+    except Exception as exc:
+        logging.warning(f"Base64 image decode failed: {exc}")
+        return None
+
+
+def _has_embedded_photo(b64_str: str | None) -> bool:
+    return _decode_b64_to_bytesio(b64_str) is not None
 
 
 async def _send_demo_screenshot_item(
@@ -249,52 +258,41 @@ async def _send_demo_screenshot_item(
     markup: InlineKeyboardMarkup,
 ) -> None:
     photo_sources = PAYMENT_DEMO_ALBUMS.get(item_code) or []
-    valid_sources = [u.strip() for u in photo_sources if _is_valid_media_source(u)]
-    opened_files = []
-    try:
-        if len(valid_sources) > 1:
-            try:
-                media = []
-                for u in valid_sources:
-                    m = _resolve_photo_media(u)
-                    if m is not None:
-                        if not isinstance(m, str):
-                            opened_files.append(m)
-                        media.append(InputMediaPhoto(media=m))
-                if len(media) > 1:
-                    await context.bot.send_media_group(chat_id=chat_id, media=media)
-                    await context.bot.send_message(
-                        chat_id=chat_id,
-                        text=caption,
-                        reply_markup=markup,
-                        parse_mode="HTML",
-                    )
-                    return
-            except Exception as exc:
-                logging.warning(f"Demo screenshot album failed for {item_code}: {exc}")
+    valid_b64_list = [u.strip() for u in photo_sources if _has_embedded_photo(u)]
 
-        if len(valid_sources) >= 1:
+    if len(valid_b64_list) > 1:
+        try:
+            media = []
+            for idx, b64_item in enumerate(valid_b64_list, start=1):
+                bio = _decode_b64_to_bytesio(b64_item, filename=f"{item_code}_{idx}.jpg")
+                if bio is not None:
+                    media.append(InputMediaPhoto(media=bio))
+            if len(media) > 1:
+                await context.bot.send_media_group(chat_id=chat_id, media=media)
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text=caption,
+                    reply_markup=markup,
+                    parse_mode="HTML",
+                )
+                return
+        except Exception as exc:
+            logging.warning(f"Demo screenshot album failed for {item_code}: {exc}")
+
+    if len(valid_b64_list) >= 1:
+        bio = _decode_b64_to_bytesio(valid_b64_list[0], filename=f"{item_code}.jpg")
+        if bio is not None:
             try:
-                m = _resolve_photo_media(valid_sources[0])
-                if m is not None:
-                    if not isinstance(m, str):
-                        opened_files.append(m)
-                    await context.bot.send_photo(
-                        chat_id=chat_id,
-                        photo=m,
-                        caption=caption,
-                        reply_markup=markup,
-                        parse_mode="HTML",
-                    )
-                    return
+                await context.bot.send_photo(
+                    chat_id=chat_id,
+                    photo=bio,
+                    caption=caption,
+                    reply_markup=markup,
+                    parse_mode="HTML",
+                )
+                return
             except Exception as exc:
                 logging.warning(f"Demo screenshot photo failed for {item_code}: {exc}")
-    finally:
-        for f in opened_files:
-            try:
-                f.close()
-            except Exception:
-                pass
 
     await context.bot.send_message(
         chat_id=chat_id,
@@ -919,11 +917,11 @@ def _pick_football_player_item(
     q_idx = random.choice(unseen)
     seen.add(q_idx)
 
-    photo_src, raw_players, correct_player, clue_am, clue_en = FOOTBALL_PLAYER_BANK[q_idx]
+    photo_b64, raw_players, correct_player, clue_am, clue_en = FOOTBALL_PLAYER_BANK[q_idx]
     shuffled = list(raw_players)
     random.shuffle(shuffled)
     correct_idx = shuffled.index(correct_player)
-    valid_photo = photo_src.strip() if _is_valid_media_source(photo_src) else None
+    valid_photo = photo_b64.strip() if _has_embedded_photo(photo_b64) else None
     return q_idx, valid_photo, shuffled, correct_idx, clue_am, clue_en
 
 
@@ -1089,33 +1087,22 @@ async def _prompt_football_language_in_private(
 async def _send_football_photo_or_text(
     context: ContextTypes.DEFAULT_TYPE,
     user_id: int,
-    photo_src: str | None,
+    photo_b64: str | None,
     caption: str,
     markup: InlineKeyboardMarkup,
 ):
-    if photo_src and photo_src.startswith(("http://", "https://")):
+    bio = _decode_b64_to_bytesio(photo_b64, filename="player.jpg")
+    if bio is not None:
         try:
             return await context.bot.send_photo(
                 chat_id=user_id,
-                photo=photo_src,
+                photo=bio,
                 caption=caption,
                 reply_markup=markup,
                 parse_mode="HTML",
             )
         except Exception as exc:
-            logging.warning(f"URL photo send failed ({photo_src}): {exc}")
-    elif photo_src and os.path.isfile(photo_src):
-        try:
-            with open(photo_src, "rb") as f:
-                return await context.bot.send_photo(
-                    chat_id=user_id,
-                    photo=f,
-                    caption=caption,
-                    reply_markup=markup,
-                    parse_mode="HTML",
-                )
-        except Exception as exc:
-            logging.warning(f"Local photo send failed ({photo_src}): {exc}")
+            logging.warning(f"Embedded photo send failed: {exc}")
 
     return await context.bot.send_message(
         chat_id=user_id,
@@ -1138,12 +1125,12 @@ async def _launch_private_football_game(
         await _delete_message_safely(context, old_fb["chat_id"], old_fb.get("message_id"))
 
     user_football_lang[user_id] = lang
-    q_idx, photo_src, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(user_id)
+    q_idx, photo_b64, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(user_id)
 
     session = {
         "chat_id": user_id,
         "message_id": 0,
-        "has_photo": bool(photo_src),
+        "has_photo": bool(photo_b64),
         "token": 1,
         "lang": lang,
         "q_idx": q_idx,
@@ -1156,7 +1143,7 @@ async def _launch_private_football_game(
         "q_number": 1,
         "score": 0,
         "finished": False,
-        "photo_src": photo_src,
+        "photo_b64": photo_b64,
         "task": None,
     }
     caption = _format_football_caption(session)
@@ -1165,7 +1152,7 @@ async def _launch_private_football_game(
     sent = await _send_football_photo_or_text(
         context=context,
         user_id=user_id,
-        photo_src=photo_src,
+        photo_b64=photo_b64,
         caption=caption,
         markup=markup,
     )
@@ -1177,7 +1164,7 @@ async def _launch_private_football_game(
 
 
 def _prepare_next_football_question(user_id: int, session: dict) -> None:
-    q_idx, photo_src, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(
+    q_idx, photo_b64, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(
         user_id, exclude_idx=session.get("q_idx")
     )
     session["token"] += 1
@@ -1189,7 +1176,7 @@ def _prepare_next_football_question(user_id: int, session: dict) -> None:
     session["remaining_sec"] = FOOTBALL_SECONDS_PER_QUESTION
     session["answered"] = False
     session["q_number"] += 1
-    session["photo_src"] = photo_src
+    session["photo_b64"] = photo_b64
 
 
 async def _update_football_caption_only(
@@ -1235,11 +1222,11 @@ async def _replace_football_message_with_photo_or_text(
     old_msg_id = session.get("message_id")
     await _delete_message_safely(context, chat_id, old_msg_id)
 
-    photo_src = None if force_text_only else session.get("photo_src")
+    photo_b64 = None if force_text_only else session.get("photo_b64")
     sent = await _send_football_photo_or_text(
         context=context,
         user_id=chat_id,
-        photo_src=photo_src,
+        photo_b64=photo_b64,
         caption=caption,
         markup=markup,
     )
@@ -2308,7 +2295,6 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         old_fb["finished"] = True
         old_fb["task"].cancel()
 
-    # ---- Exchanging Tools (Admin) & Payment Flow ----
     if data == "shop_ex_menu":
         await query.answer()
         await query.edit_message_text(
