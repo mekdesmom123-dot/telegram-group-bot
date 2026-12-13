@@ -20,6 +20,7 @@ from telegram import (
     ChatPermissions,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    InputMediaPhoto,
     Update,
 )
 from telegram.error import BadRequest, Conflict, NetworkError, TimedOut
@@ -65,30 +66,64 @@ BILGINA_LONKO_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-PAYMENT_DEMO_PHOTOS: dict[str, str] = {
-    "dls_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/500px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
-    "dls_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kylian_Mbapp%C3%A9_2019.jpg/500px-Kylian_Mbapp%C3%A9_2019.jpg",
-    "dls_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Erling_Haaland_2023_%28cropped%29.jpg/500px-Erling_Haaland_2023_%28cropped%29.jpg",
-    "dls_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Mohamed_Salah_2018.jpg/500px-Mohamed_Salah_2018.jpg",
-    "dls_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pedri_2021.jpg/500px-Pedri_2021.jpg",
-    "efoot_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg/500px-Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg",
-    "efoot_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg/500px-Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg",
-    "efoot_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jude_Bellingham_2023.jpg/500px-Jude_Bellingham_2023.jpg",
-    "efoot_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kevin_De_Bruyne_201807091.jpg/500px-Kevin_De_Bruyne_201807091.jpg",
-    "efoot_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Phil_Foden_2022.jpg/500px-Phil_Foden_2022.jpg",
-    "tiktok_2000": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vinicius_Junior_2021.jpg/500px-Vinicius_Junior_2021.jpg",
-    "tiktok_1500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Bukayo_Saka_2023.jpg/500px-Bukayo_Saka_2023.jpg",
-    "tiktok_1000": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Luka_Modric_2018.jpg/500px-Luka_Modric_2018.jpg",
-    "tiktok_700": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Achraf_Hakimi_2022.jpg/500px-Achraf_Hakimi_2022.jpg",
-    "tiktok_500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Son_Heung-min_01.jpg/500px-Son_Heung-min_01.jpg",
-    "google_acc": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Robert_Lewandowski_2022.jpg/500px-Robert_Lewandowski_2022.jpg",
-    "telegram_acc": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Harry_Kane_in_Russia_2018.jpg/500px-Harry_Kane_in_Russia_2018.jpg",
-    "tg_verified": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sadio_Mane_2018.jpg/500px-Sadio_Mane_2018.jpg",
+IMG_DLS_2000_1 = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/500px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg"
+IMG_DLS_2000_2 = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kylian_Mbapp%C3%A9_2019.jpg/500px-Kylian_Mbapp%C3%A9_2019.jpg"
+IMG_DLS_2000_3 = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Erling_Haaland_2023_%28cropped%29.jpg/500px-Erling_Haaland_2023_%28cropped%29.jpg"
+IMG_DLS_2000_4 = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Mohamed_Salah_2018.jpg/500px-Mohamed_Salah_2018.jpg"
+
+IMG_DLS_1500_1 = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg/500px-Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg"
+IMG_DLS_1500_2 = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vinicius_Junior_2021.jpg/500px-Vinicius_Junior_2021.jpg"
+IMG_DLS_1500_3 = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jude_Bellingham_2023.jpg/500px-Jude_Bellingham_2023.jpg"
+
+IMG_DLS_1000_1 = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Harry_Kane_in_Russia_2018.jpg/500px-Harry_Kane_in_Russia_2018.jpg"
+
+IMG_DLS_700_1 = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Bukayo_Saka_2023.jpg/500px-Bukayo_Saka_2023.jpg"
+
+IMG_DLS_500_BEFORE_1 = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kevin_De_Bruyne_201807091.jpg/500px-Kevin_De_Bruyne_201807091.jpg"
+IMG_DLS_500_BEFORE_2 = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Luka_Modric_2018.jpg/500px-Luka_Modric_2018.jpg"
+IMG_DLS_500_BEFORE_3 = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Robert_Lewandowski_2022.jpg/500px-Robert_Lewandowski_2022.jpg"
+IMG_DLS_500_LAST = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Karim_Benzema_wearing_Real_Madrid_home_kit_2021.jpg/500px-Karim_Benzema_wearing_Real_Madrid_home_kit_2021.jpg"
+
+IMG_EFOOT_2000 = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg/500px-Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg"
+IMG_EFOOT_1500 = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sadio_Mane_2018.jpg/500px-Sadio_Mane_2018.jpg"
+IMG_EFOOT_1000 = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Riyad_Mahrez_2019.jpg/500px-Riyad_Mahrez_2019.jpg"
+IMG_EFOOT_700 = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Achraf_Hakimi_2022.jpg/500px-Achraf_Hakimi_2022.jpg"
+IMG_EFOOT_500 = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pedri_2021.jpg/500px-Pedri_2021.jpg"
+
+IMG_TIKTOK_2000 = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Phil_Foden_2022.jpg/500px-Phil_Foden_2022.jpg"
+IMG_TIKTOK_1500 = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Son_Heung-min_01.jpg/500px-Son_Heung-min_01.jpg"
+IMG_TIKTOK_1000 = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/500px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg"
+IMG_TIKTOK_700 = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kylian_Mbapp%C3%A9_2019.jpg/500px-Kylian_Mbapp%C3%A9_2019.jpg"
+IMG_TIKTOK_500 = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Erling_Haaland_2023_%28cropped%29.jpg/500px-Erling_Haaland_2023_%28cropped%29.jpg"
+
+IMG_TELEGRAM_ACC = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Harry_Kane_in_Russia_2018.jpg/500px-Harry_Kane_in_Russia_2018.jpg"
+IMG_GOOGLE_ACC = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Robert_Lewandowski_2022.jpg/500px-Robert_Lewandowski_2022.jpg"
+IMG_TG_VERIFIED = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sadio_Mane_2018.jpg/500px-Sadio_Mane_2018.jpg"
+
+PAYMENT_DEMO_ALBUMS: dict[str, list[str]] = {
+    "dls_2000": [IMG_DLS_2000_1, IMG_DLS_2000_2, IMG_DLS_2000_3, IMG_DLS_2000_4],
+    "dls_1500": [IMG_DLS_1500_1, IMG_DLS_1500_2, IMG_DLS_1500_3],
+    "dls_1000": [IMG_DLS_1000_1],
+    "dls_700": [IMG_DLS_700_1],
+    "dls_500": [IMG_DLS_500_BEFORE_1, IMG_DLS_500_BEFORE_2, IMG_DLS_500_BEFORE_3, IMG_DLS_500_LAST],
+    "efoot_2000": [IMG_EFOOT_2000],
+    "efoot_1500": [IMG_EFOOT_1500],
+    "efoot_1000": [IMG_EFOOT_1000],
+    "efoot_700": [IMG_EFOOT_700],
+    "efoot_500": [IMG_EFOOT_500],
+    "tiktok_2000": [IMG_TIKTOK_2000],
+    "tiktok_1500": [IMG_TIKTOK_1500],
+    "tiktok_1000": [IMG_TIKTOK_1000],
+    "tiktok_700": [IMG_TIKTOK_700],
+    "tiktok_500": [IMG_TIKTOK_500],
+    "google_acc": [IMG_GOOGLE_ACC],
+    "telegram_acc": [IMG_TELEGRAM_ACC],
+    "tg_verified": [IMG_TG_VERIFIED],
 }
 
 DLS_SQUADS: dict[str, str] = {
-    "2000": "⚽ <b>DLS Team — 2000 ብር</b>\nናሙና Screenshot (የ 2000 ብር Team)\n\nይህንን Team ይገዛሉ?",
-    "1500": "⚽ <b>DLS Team — 1500 ብር</b>\nናሙና Screenshot (የ 1500 ብር Team)\n\nይህንን Team ይገዛሉ?",
+    "2000": "⚽ <b>DLS Team — 2000 ብር</b>\nናሙና Screenshot (የ 2000 ብር Team — 4 ፎቶዎች)\n\nይህንን Team ይገዛሉ?",
+    "1500": "⚽ <b>DLS Team — 1500 ብር</b>\nናሙና Screenshot (የ 1500 ብር Team — 3 ፎቶዎች)\n\nይህንን Team ይገዛሉ?",
     "1000": "⚽ <b>DLS Team — 1000 ብር</b>\nናሙና Screenshot (የ 1000 ብር Team)\n\nይህንን Team ይገዛሉ?",
     "700": "⚽ <b>DLS Team — 700 ብር</b>\nናሙና Screenshot (የ 700 ብር Team)\n\nይህንን Team ይገዛሉ?",
     "500": "⚽ <b>DLS Team — 500 ብር</b>\nናሙና Screenshot (የ 500 ብር Team)\n\nይህንን Team ይገዛሉ?",
@@ -103,149 +138,149 @@ EFOOTBALL_ACCOUNTS: dict[str, str] = {
 }
 
 TIKTOK_ACCOUNTS: dict[str, str] = {
-    "2000": "🎵 <b>TikTok Account — 2000 ብር</b>\nናሙና Screenshot (በ 2000 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
-    "1500": "🎵 <b>TikTok Account — 1500 ብር</b>\nናሙና Screenshot (በ 1500 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
-    "1000": "🎵 <b>TikTok Account — 1000 ብር</b>\nናሙና Screenshot (በ 1000 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
-    "700": "🎵 <b>TikTok Account — 700 ብር</b>\nናሙና Screenshot (በ 700 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
-    "500": "🎵 <b>TikTok Account — 500 ብር</b>\nናሙና Screenshot (በ 500 ብር Follower &amp; Like የሚመጥን)\n\nይህንን አካውንት ይገዛሉ?",
+    "2000": "🎵 <b>TikTok Account — 2000 ብር</b>\nናሙና Screenshot (የ 2000 ብር TikTok Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "1500": "🎵 <b>TikTok Account — 1500 ብር</b>\nናሙና Screenshot (የ 1500 ብር TikTok Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "1000": "🎵 <b>TikTok Account — 1000 ብር</b>\nናሙና Screenshot (የ 1000 ብር TikTok Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "700": "🎵 <b>TikTok Account — 700 ብር</b>\nናሙና Screenshot (የ 700 ብር TikTok Account)\n\nይህንን አካውንት ይገዛሉ?",
+    "500": "🎵 <b>TikTok Account — 500 ብር</b>\nናሙና Screenshot (የ 500 ብር TikTok Account)\n\nይህንን አካውንት ይገዛሉ?",
 }
 
 FOOTBALL_PLAYER_BANK: list[tuple[str, list[str], str, str, str]] = [
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/500px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
+        IMG_DLS_2000_1,
         ["Lionel Messi", "Cristiano Ronaldo", "Neymar Jr", "Kylian Mbappé"],
         "Lionel Messi",
         "🇦🇷 አርጀንቲና · #10 · Inter Miami",
         "🇦🇷 Argentina · #10 · Inter Miami",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg/500px-Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis%2C_September_2023_%28cropped%29.jpg",
+        IMG_EFOOT_2000,
         ["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Karim Benzema"],
         "Cristiano Ronaldo",
         "🇵🇹 ፖርቱጋል · #7 · Al-Nassr",
         "🇵🇹 Portugal · #7 · Al-Nassr",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kylian_Mbapp%C3%A9_2019.jpg/500px-Kylian_Mbapp%C3%A9_2019.jpg",
+        IMG_DLS_2000_2,
         ["Kylian Mbappé", "Erling Haaland", "Bukayo Saka", "Vinícius Júnior"],
         "Kylian Mbappé",
         "🇫🇷 ፈረንሳይ · Forward · Real Madrid",
         "🇫🇷 France · Forward · Real Madrid",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Erling_Haaland_2023_%28cropped%29.jpg/500px-Erling_Haaland_2023_%28cropped%29.jpg",
+        IMG_DLS_2000_3,
         ["Erling Haaland", "Harry Kane", "Kevin De Bruyne", "Mohamed Salah"],
         "Erling Haaland",
         "🇳🇴 ኖርዌይ · Striker · Manchester City",
         "🇳🇴 Norway · Striker · Manchester City",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Mohamed_Salah_2018.jpg/500px-Mohamed_Salah_2018.jpg",
+        IMG_DLS_2000_4,
         ["Mohamed Salah", "Riyad Mahrez", "Sadio Mané", "Achraf Hakimi"],
         "Mohamed Salah",
         "🇪🇬 ግብጽ · Right Winger · Liverpool",
         "🇪🇬 Egypt · Right Winger · Liverpool",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg/500px-Neymar_Jr._with_his_national_team%2C_a_friend_match_against_Croatia_%28cropped%29.jpg",
+        IMG_DLS_1500_1,
         ["Neymar Jr", "Rodrygo", "Gabriel Jesus", "Raphinha"],
         "Neymar Jr",
         "🇧🇷 ብራዚል · #10 · Al-Hilal / Santos",
         "🇧🇷 Brazil · #10 · Al-Hilal / Santos",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Vinicius_Junior_2021.jpg/500px-Vinicius_Junior_2021.jpg",
+        IMG_DLS_1500_2,
         ["Vinícius Júnior", "Jude Bellingham", "Pedri", "Gavi"],
         "Vinícius Júnior",
         "🇧🇷 ብራዚል · Winger · Real Madrid",
         "🇧🇷 Brazil · Winger · Real Madrid",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jude_Bellingham_2023.jpg/500px-Jude_Bellingham_2023.jpg",
+        IMG_DLS_1500_3,
         ["Jude Bellingham", "Phil Foden", "Cole Palmer", "Declan Rice"],
         "Jude Bellingham",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Midfielder · Real Madrid",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Midfielder · Real Madrid",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Harry_Kane_in_Russia_2018.jpg/500px-Harry_Kane_in_Russia_2018.jpg",
+        IMG_DLS_1000_1,
         ["Harry Kane", "Robert Lewandowski", "Lautaro Martínez", "Viktor Gyökeres"],
         "Harry Kane",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Striker · Bayern Munich",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Striker · Bayern Munich",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Bukayo_Saka_2023.jpg/500px-Bukayo_Saka_2023.jpg",
+        IMG_DLS_700_1,
         ["Bukayo Saka", "Cole Palmer", "Phil Foden", "Martin Ødegaard"],
         "Bukayo Saka",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Winger · Arsenal",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Winger · Arsenal",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Kevin_De_Bruyne_201807091.jpg/500px-Kevin_De_Bruyne_201807091.jpg",
+        IMG_DLS_500_BEFORE_1,
         ["Kevin De Bruyne", "Luka Modrić", "Toni Kroos", "Bernardo Silva"],
         "Kevin De Bruyne",
         "🇧🇪 ቤልጂየም · Attacking Midfielder · Man City",
         "🇧🇪 Belgium · Attacking Midfielder · Man City",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Luka_Modric_2018.jpg/500px-Luka_Modric_2018.jpg",
+        IMG_DLS_500_BEFORE_2,
         ["Luka Modrić", "Toni Kroos", "Pedri", "Federico Valverde"],
         "Luka Modrić",
         "🇭🇷 ክሮኤሺያ · Midfielder · Real Madrid",
         "🇭🇷 Croatia · Midfielder · Real Madrid",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Robert_Lewandowski_2022.jpg/500px-Robert_Lewandowski_2022.jpg",
+        IMG_DLS_500_BEFORE_3,
         ["Robert Lewandowski", "Harry Kane", "Antoine Griezmann", "Lautaro Martínez"],
         "Robert Lewandowski",
         "🇵🇱 ፖላንድ · Striker · FC Barcelona",
         "🇵🇱 Poland · Striker · FC Barcelona",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Karim_Benzema_wearing_Real_Madrid_home_kit_2021.jpg/500px-Karim_Benzema_wearing_Real_Madrid_home_kit_2021.jpg",
+        IMG_DLS_500_LAST,
         ["Karim Benzema", "Kylian Mbappé", "Olivier Giroud", "Christopher Nkunku"],
         "Karim Benzema",
         "🇫🇷 ፈረንሳይ · Striker · Al-Ittihad",
         "🇫🇷 France · Striker · Al-Ittihad",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Sadio_Mane_2018.jpg/500px-Sadio_Mane_2018.jpg",
+        IMG_EFOOT_1500,
         ["Sadio Mané", "Mohamed Salah", "Riyad Mahrez", "Victor Osimhen"],
         "Sadio Mané",
         "🇸🇳 ሴኔጋል · Winger · Al-Nassr",
         "🇸🇳 Senegal · Winger · Al-Nassr",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Riyad_Mahrez_2019.jpg/500px-Riyad_Mahrez_2019.jpg",
+        IMG_EFOOT_1000,
         ["Riyad Mahrez", "Mohamed Salah", "Achraf Hakimi", "Hakim Ziyech"],
         "Riyad Mahrez",
         "🇩🇿 አልጄሪያ · Right Winger · Al-Ahli",
         "🇩🇿 Algeria · Right Winger · Al-Ahli",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Achraf_Hakimi_2022.jpg/500px-Achraf_Hakimi_2022.jpg",
+        IMG_EFOOT_700,
         ["Achraf Hakimi", "Theo Hernández", "Alphonso Davies", "Reece James"],
         "Achraf Hakimi",
         "🇲🇦 ሞሮኮ · Right-Back · PSG",
         "🇲🇦 Morocco · Right-Back · PSG",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pedri_2021.jpg/500px-Pedri_2021.jpg",
+        IMG_EFOOT_500,
         ["Pedri", "Gavi", "Lamine Yamal", "Rodri"],
         "Pedri",
         "🇪🇸 ስፔን · Midfielder · FC Barcelona",
         "🇪🇸 Spain · Midfielder · FC Barcelona",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Phil_Foden_2022.jpg/500px-Phil_Foden_2022.jpg",
+        IMG_TIKTOK_2000,
         ["Phil Foden", "Cole Palmer", "Bukayo Saka", "Jude Bellingham"],
         "Phil Foden",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Midfielder / Winger · Man City",
         "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Midfielder / Winger · Man City",
     ),
     (
-        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Son_Heung-min_01.jpg/500px-Son_Heung-min_01.jpg",
+        IMG_TIKTOK_1500,
         ["Son Heung-min", "Kaoru Mitoma", "Takefusa Kubo", "Park Ji-sung"],
         "Son Heung-min",
         "🇰🇷 ደቡብ ኮሪያ · Forward · Tottenham",
@@ -301,12 +336,29 @@ async def _send_demo_screenshot_item(
     caption: str,
     markup: InlineKeyboardMarkup,
 ) -> None:
-    photo_url = PAYMENT_DEMO_PHOTOS.get(item_code)
-    if photo_url:
+    photo_urls = PAYMENT_DEMO_ALBUMS.get(item_code) or []
+    valid_urls = [
+        u for u in photo_urls if u and (u.startswith(("http://", "https://")) or os.path.isfile(u))
+    ]
+    if len(valid_urls) > 1:
+        try:
+            media = [InputMediaPhoto(media=u) for u in valid_urls]
+            await context.bot.send_media_group(chat_id=chat_id, media=media)
+            await context.bot.send_message(
+                chat_id=chat_id,
+                text=caption,
+                reply_markup=markup,
+                parse_mode="HTML",
+            )
+            return
+        except Exception as exc:
+            logging.warning(f"Demo screenshot album failed for {item_code}: {exc}")
+
+    if len(valid_urls) == 1:
         try:
             await context.bot.send_photo(
                 chat_id=chat_id,
-                photo=photo_url,
+                photo=valid_urls[0],
                 caption=caption,
                 reply_markup=markup,
                 parse_mode="HTML",
@@ -314,6 +366,7 @@ async def _send_demo_screenshot_item(
             return
         except Exception as exc:
             logging.warning(f"Demo screenshot photo failed for {item_code}: {exc}")
+
     await context.bot.send_message(
         chat_id=chat_id,
         text=caption,
@@ -2296,8 +2349,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             chat_id=chat_id,
             text=(
                 f"🌟🔥 <b>ቦቱ በ {esc(chat_title)} ውስጥ ታዋቂ እየሆነ ነው!</b>\n"
-                f"አስቀድመው <b>{total_started} የተለያዩ ሰዎች</b> /start በማለት ቦቱን ተጠቅመዋል። "
-                "እንኳን ደስ አላችሁ! 🎉"
+                f"አስቀድመው <b>{total_started} የተለያዩ ሰዎች</b> /start በማለት ቦቱን ተጠቅመዋል።"
             ),
             parse_mode="HTML",
         )
