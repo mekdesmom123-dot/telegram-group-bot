@@ -40,13 +40,14 @@ logging.basicConfig(
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "9170575134:AAGiZkhamk1cZgm2AEcF6gTUo2vMIQorvDE").strip()
+BOT_USERNAME = os.getenv("BOT_USERNAME", "ethiorosesupport_bot").strip().lstrip("@")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 PORT = int(os.getenv("PORT", "10000"))
 DB_PATH = os.getenv("DB_PATH", "group_bot.db")
 
 ADMIN_EXCHANGE_USERNAME = "@kingslash2"
 TELEBIRR_PHONE = "0913152765"
-YOUR_GROUP_LINK = os.getenv("YOUR_GROUP_LINK", "https://t.me/kingslash2").strip()
+YOUR_GROUP_LINK = os.getenv("YOUR_GROUP_LINK", "https://t.me/dls_ethiopia_chat").strip()
 YOUR_GROUP_NAME = os.getenv("YOUR_GROUP_NAME", "Yonatan VIP Community").strip()
 
 MAX_WARNINGS = 3
@@ -145,6 +146,24 @@ def start_keep_alive_server() -> None:
 
 def esc(text: object) -> str:
     return html.escape(str(text if text is not None else ""), quote=False)
+
+
+def _resolved_bot_username(bot_username: str | None) -> str:
+    return (bot_username or BOT_USERNAME or "ethiorosesupport_bot").strip().lstrip("@")
+
+
+def build_share_bot_invite_message(bot_username: str | None = None) -> str:
+    uname = _resolved_bot_username(bot_username)
+    group_part = f"✨ ግሩፕ፡ {YOUR_GROUP_NAME} ({YOUR_GROUP_LINK})\n" if YOUR_GROUP_LINK else ""
+    return (
+        "✨ ⚡ ይህን ድንቅ ቦት አሁኑኑ ይሞክሩ! ⚡ ✨\n\n"
+        "💎 DLS Diamond & Season Pass 🎟️\n"
+        "🪙 eFootball Coins & Starter Sets\n"
+        f"🔄 Account Exchange በታማኝ Admin ({ADMIN_EXCHANGE_USERNAME})\n"
+        "📲 ፈጣን ክፍያ በ Telebirr\n"
+        f"{group_part}\n"
+        f"👉 ለመጀመር እዚህ ይግቡና START ይበሉ፡\nhttps://t.me/{uname}?start=invite"
+    )
 
 
 def _call_gemini_sync(prompt_text: str, sender_name: str | None = None) -> str:
@@ -432,7 +451,8 @@ def build_football_finished_keyboard() -> InlineKeyboardMarkup:
 
 
 def _private_football_deeplink(bot_username: str | None) -> str | None:
-    return f"https://t.me/{bot_username}?start=football" if bot_username else None
+    uname = _resolved_bot_username(bot_username)
+    return f"https://t.me/{uname}?start=football" if uname else None
 
 
 async def _prompt_football_language_in_private(context: ContextTypes.DEFAULT_TYPE, user_id: int, source_message=None) -> None:
@@ -616,6 +636,10 @@ def build_game_lobby_keyboard(bot_username: str | None = None) -> InlineKeyboard
                 fb_button,
                 InlineKeyboardButton(text="💎 Quiz (10)", callback_data="game_open:quiz"),
             ],
+            [
+                InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+                InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main"),
+            ],
         ]
     )
 
@@ -658,12 +682,46 @@ def build_quiz_finished_keyboard() -> InlineKeyboardMarkup:
     )
 
 
+def build_payment_menu_keyboard(bot_username: str | None = None) -> InlineKeyboardMarkup:
+    share_query = build_share_bot_invite_message(bot_username)
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(text="💎 DLS", callback_data="shop_pay_acc:dls"),
+                InlineKeyboardButton(text="🪙 eFootball", callback_data="shop_pay_acc:efootball"),
+            ],
+            [InlineKeyboardButton(text="🔄 Admin (Exchanging Tools)", callback_data="shop_ex_info")],
+            [InlineKeyboardButton(text="📤 Share this bot", switch_inline_query=share_query)],
+            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+        ]
+    )
+
+
+def build_share_bot_keyboard(bot_username: str | None = None) -> InlineKeyboardMarkup:
+    share_query = build_share_bot_invite_message(bot_username)
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="📤 Share this bot", switch_inline_query=share_query)],
+            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
+        ]
+    )
+
+
+def build_exchange_info_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="💳 ወደ Payment", callback_data="shop_pay_menu")],
+            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+        ]
+    )
+
+
 def build_dls_categories_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
             [InlineKeyboardButton(text="💎 Diamond", callback_data="shop_dls_cat:diamond")],
             [InlineKeyboardButton(text="🎟️ Season Pass", callback_data="shop_dls_cat:seasonpass")],
-            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
         ]
     )
 
@@ -683,7 +741,7 @@ def build_dls_diamond_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="2,850 💎 · 8,000 ብር", callback_data="shop_pkg:dls_dia_2850"),
                 InlineKeyboardButton(text="6,000 💎 · 16,000 ብር", callback_data="shop_pkg:dls_dia_6000"),
             ],
-            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_dls_root")],
+            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_pay_acc:dls")],
         ]
     )
 
@@ -693,7 +751,7 @@ def build_dls_season_pass_keyboard() -> InlineKeyboardMarkup:
         [
             [InlineKeyboardButton(text="🎟️ Season Pass · 640 ብር", callback_data="shop_pkg:dls_sp_std")],
             [InlineKeyboardButton(text="🎟️ Premium Pass · 1,920 ብር", callback_data="shop_pkg:dls_sp_prem")],
-            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_dls_root")],
+            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_pay_acc:dls")],
         ]
     )
 
@@ -718,7 +776,7 @@ def build_efootball_packages_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="Suárez Set · 119 ብር", callback_data="shop_pkg:ef_set_suarez"),
                 InlineKeyboardButton(text="Casillas Set · 359 ብር", callback_data="shop_pkg:ef_set_casillas"),
             ],
-            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
         ]
     )
 
@@ -736,20 +794,24 @@ def build_yes_no_buy_keyboard(pkg_code: str, back_callback: str) -> InlineKeyboa
 
 
 def build_start_keyboard(bot_username: str | None = None, is_private: bool = True) -> InlineKeyboardMarkup:
+    uname = _resolved_bot_username(bot_username)
     rows: list[list[InlineKeyboardButton]] = [
         [
             InlineKeyboardButton(text="⚡ ጨዋታ", callback_data="game_lobby"),
             InlineKeyboardButton(text="🛡️ Help", callback_data="help_back"),
         ],
+        [
+            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+        ],
     ]
     if YOUR_GROUP_LINK:
         rows.append([InlineKeyboardButton(text=f"✨ {YOUR_GROUP_NAME[:26]}", url=YOUR_GROUP_LINK)])
-    if is_private and bot_username:
+    if is_private and uname:
         rows.append(
             [
                 InlineKeyboardButton(
                     text="➕ ወደ ግሩፕ ያክሉ",
-                    url=f"https://t.me/{bot_username}?startgroup=true",
+                    url=f"https://t.me/{uname}?startgroup=true",
                 )
             ]
         )
@@ -757,20 +819,24 @@ def build_start_keyboard(bot_username: str | None = None, is_private: bool = Tru
 
 
 def build_group_added_keyboard(bot_username: str | None = None) -> InlineKeyboardMarkup:
+    uname = _resolved_bot_username(bot_username)
     rows: list[list[InlineKeyboardButton]] = [
         [
             InlineKeyboardButton(text="🛡️ Help", callback_data="help_back"),
             InlineKeyboardButton(text="⚡ ጨዋታ", callback_data="game_lobby"),
-        ]
+        ],
+        [
+            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+        ],
     ]
     if YOUR_GROUP_LINK:
         rows.append([InlineKeyboardButton(text=f"✨ {YOUR_GROUP_NAME[:26]}", url=YOUR_GROUP_LINK)])
-    if bot_username:
+    if uname:
         rows.append(
             [
                 InlineKeyboardButton(
                     text="⚡ በግል ይጀምሩ",
-                    url=f"https://t.me/{bot_username}?start=from_group",
+                    url=f"https://t.me/{uname}?start=from_group",
                 )
             ]
         )
@@ -795,6 +861,7 @@ def build_main_help_keyboard() -> InlineKeyboardMarkup:
     for idx in range(0, len(ordered_keys), 2):
         pair = ordered_keys[idx : idx + 2]
         rows.append([InlineKeyboardButton(text=HELP_MODULES[k][0], callback_data=f"help_mod:{k}") for k in pair])
+    rows.append([InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu")])
     rows.append([InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")])
     return InlineKeyboardMarkup(rows)
 
@@ -1370,13 +1437,48 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         old_fb["finished"] = True
         old_fb["task"].cancel()
 
-    if data == "shop_dls_root":
+    if data == "shop_pay_menu":
         await query.answer()
+        context.user_data["awaiting_payment_ss"] = None
         await query.edit_message_text(
-            "💎 <b>DLS</b>\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
-            reply_markup=build_dls_categories_keyboard(),
+            "💳 <b>Payment &amp; Exchange ✨</b>\n\n"
+            "የሚፈልጉትን ምርጫ ይምረጡ፦\n"
+            "• 💎 <b>DLS:</b> Diamond &amp; Season Pass 🎟️\n"
+            "• 🪙 <b>eFootball:</b> Coins &amp; Starter Sets\n"
+            f"• 🔄 <b>Admin (Exchanging Tools):</b> <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>\n"
+            "• 📤 <b>Share this bot:</b> ቦቱን ለሌሎች ያጋሩ",
+            reply_markup=build_payment_menu_keyboard(context.bot.username),
             parse_mode="HTML",
         )
+        return
+
+    if data == "shop_ex_info":
+        await query.answer()
+        await query.edit_message_text(
+            "🔄 <b>Admin (Exchanging Tools) ✨</b>\n\n"
+            f"የ <b>DLS</b> ወይም <b>eFootball</b> አካውንትዎን ከሰው ጋር በአስተማማኝ ሁኔታ እንደ <b>Admin</b> "
+            f"ሆኖ ለማቀያየር (Exchange) <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ያነጋግሩ።\n\n"
+            f"🛡️ የታመነ Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>",
+            reply_markup=build_exchange_info_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("shop_pay_acc:"):
+        await query.answer()
+        acc_type = data.split(":", 1)[1]
+        if acc_type == "dls":
+            await query.edit_message_text(
+                "💎 <b>DLS</b>\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
+                reply_markup=build_dls_categories_keyboard(),
+                parse_mode="HTML",
+            )
+        elif acc_type == "efootball":
+            await query.edit_message_text(
+                "🪙 <b>eFootball</b>\nጥቅል እና የብር መጠን ይምረጡ፦",
+                reply_markup=build_efootball_packages_keyboard(),
+                parse_mode="HTML",
+            )
         return
 
     if data.startswith("shop_dls_cat:"):
@@ -1406,7 +1508,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         back_cb = (
             "shop_dls_cat:diamond"
             if pkg_code.startswith("dls_dia_")
-            else ("shop_dls_cat:seasonpass" if pkg_code.startswith("dls_sp_") else "start_back_main")
+            else ("shop_dls_cat:seasonpass" if pkg_code.startswith("dls_sp_") else "shop_pay_acc:efootball")
         )
         await query.edit_message_text(
             f"💎 <b>{esc(label)}</b>\n"
@@ -2049,7 +2151,7 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
                 await update.message.reply_text(reply_text)
                 return
 
-        bot_username_lower = (context.bot.username or "").lower()
+        bot_username_lower = (_resolved_bot_username(context.bot.username)).lower()
         replied_to_bot = bool(
             update.message.reply_to_message
             and update.message.reply_to_message.from_user
