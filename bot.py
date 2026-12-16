@@ -220,7 +220,6 @@ async def generate_group_ai_reply(prompt_text: str, sender_name: str | None = No
 
 
 def _build_grade_specific_quiz_bank() -> list[tuple[str, int, str, list[str], int]]:
-    # (lang, grade, question, options, correct_answer) across diverse school subjects per grade
     raw_by_grade: dict[int, dict[str, list[tuple[str, list[str], str]]]] = {
         1: {
             "am": [
@@ -691,7 +690,9 @@ def _prepare_next_football_question(user_id: int, session: dict) -> None:
     session["q_number"] += 1
 
 
-async def _update_football_message(context: ContextTypes.DEFAULT_TYPE, session: dict, text: str, markup: InlineKeyboardMarkup) -> None:
+async def _update_football_message(
+    context: ContextTypes.DEFAULT_TYPE, session: dict, text: str, markup: InlineKeyboardMarkup
+) -> None:
     try:
         await context.bot.edit_message_text(
             chat_id=session["chat_id"],
@@ -719,7 +720,9 @@ async def _advance_to_next_football_step(user_id: int, session: dict, context: C
         await _update_football_message(context, session, summary, build_football_finished_keyboard())
         return
     _prepare_next_football_question(user_id, session)
-    await _update_football_message(context, session, _format_football_text(session), build_football_keyboard(session, locked=False))
+    await _update_football_message(
+        context, session, _format_football_text(session), build_football_keyboard(session, locked=False)
+    )
     _schedule_football_countdown(user_id, session, context)
 
 
@@ -732,11 +735,17 @@ async def _football_countdown_loop(user_id: int, token: int, context: ContextTyp
                 return
             session["remaining_sec"] = max(0, session["remaining_sec"] - 2)
             if session["remaining_sec"] > 0:
-                await _update_football_message(context, session, _format_football_text(session), build_football_keyboard(session, locked=False))
+                await _update_football_message(
+                    context, session, _format_football_text(session), build_football_keyboard(session, locked=False)
+                )
             else:
                 session["answered"] = True
                 correct_ans = esc(session["choices"][session["correct_idx"]])
-                banner = f"⏰⚡ <b>Time up!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"⏰⚡ <b>ጊዜ አልቋል!</b> <b>{correct_ans}</b>"
+                banner = (
+                    f"⏰⚡ <b>Time up!</b> <b>{correct_ans}</b>"
+                    if session.get("lang") == "en"
+                    else f"⏰⚡ <b>ጊዜ አልቋል!</b> <b>{correct_ans}</b>"
+                )
                 await _update_football_message(
                     context,
                     session,
@@ -833,7 +842,9 @@ def build_rps_keyboard() -> InlineKeyboardMarkup:
 
 
 def build_quiz_keyboard(q_idx: int, choices: list[str]) -> InlineKeyboardMarkup:
-    buttons = [[InlineKeyboardButton(text=f"💎 {c}", callback_data=f"game_quiz:{q_idx}:{i}")] for i, c in enumerate(choices)]
+    buttons = [
+        [InlineKeyboardButton(text=f"💎 {c}", callback_data=f"game_quiz:{q_idx}:{i}")] for i, c in enumerate(choices)
+    ]
     buttons.append([InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")])
     return InlineKeyboardMarkup(buttons)
 
@@ -1207,11 +1218,19 @@ def mark_bot_added_announced_once(chat_id: int) -> bool:
 
 
 def get_active_welcome_template(settings: dict) -> str:
-    return settings["welcome_text"] if settings["has_custom_welcome"] and settings["welcome_text"].strip() else DEFAULT_WELCOME
+    return (
+        settings["welcome_text"]
+        if settings["has_custom_welcome"] and settings["welcome_text"].strip()
+        else DEFAULT_WELCOME
+    )
 
 
 def get_active_goodbye_template(settings: dict) -> str:
-    return settings["goodbye_text"] if settings["has_custom_goodbye"] and settings["goodbye_text"].strip() else DEFAULT_GOODBYE
+    return (
+        settings["goodbye_text"]
+        if settings["has_custom_goodbye"] and settings["goodbye_text"].strip()
+        else DEFAULT_GOODBYE
+    )
 
 
 def add_bad_word(chat_id: int, word: str) -> None:
@@ -1232,7 +1251,9 @@ def remove_bad_word(chat_id: int, word: str) -> bool:
 
 def get_bad_words(chat_id: int) -> list[str]:
     with sqlite3.connect(DB_PATH) as conn:
-        return [r[0] for r in conn.execute("SELECT word FROM bad_words WHERE chat_id = ? ORDER BY word", (chat_id,)).fetchall()]
+        return [
+            r[0] for r in conn.execute("SELECT word FROM bad_words WHERE chat_id = ? ORDER BY word", (chat_id,)).fetchall()
+        ]
 
 
 def set_chat_filter(chat_id: int, trigger: str, reply: str) -> None:
@@ -1248,7 +1269,12 @@ def set_chat_filter(chat_id: int, trigger: str, reply: str) -> None:
 
 def get_chat_filters(chat_id: int) -> list[tuple[str, str]]:
     with sqlite3.connect(DB_PATH) as conn:
-        return [(r[0], r[1]) for r in conn.execute("SELECT trigger_word, reply_text FROM chat_filters WHERE chat_id = ? ORDER BY trigger_word", (chat_id,)).fetchall()]
+        return [
+            (r[0], r[1])
+            for r in conn.execute(
+                "SELECT trigger_word, reply_text FROM chat_filters WHERE chat_id = ? ORDER BY trigger_word", (chat_id,)
+            ).fetchall()
+        ]
 
 
 def delete_chat_filter(chat_id: int, trigger: str) -> bool:
@@ -1343,10 +1369,16 @@ def parse_filter_args(raw_args: str) -> tuple[str, str] | None:
 def format_member_message(template: str, member, chat_title: str) -> str:
     name = esc(member.first_name or member.username or "አባል")
     username = esc(f"@{member.username}" if member.username else name)
-    return template.replace("{name}", name).replace("{username}", username).replace("{chat_title}", esc(chat_title))
+    return (
+        template.replace("{name}", name)
+        .replace("{username}", username)
+        .replace("{chat_title}", esc(chat_title))
+    )
 
 
-async def send_welcome_for_member(context: ContextTypes.DEFAULT_TYPE, chat_id: int, chat_title: str, member, reply_to_message_id: int | None = None) -> None:
+async def send_welcome_for_member(
+    context: ContextTypes.DEFAULT_TYPE, chat_id: int, chat_title: str, member, reply_to_message_id: int | None = None
+) -> None:
     if not member or member.is_bot:
         return
     remember_user(member)
@@ -1359,14 +1391,18 @@ async def send_welcome_for_member(context: ContextTypes.DEFAULT_TYPE, chat_id: i
         return
     recent_welcomes[key] = now
     text = format_member_message(get_active_welcome_template(s), member, chat_title)
-    await context.bot.send_message(chat_id=chat_id, text=text, parse_mode="HTML", reply_to_message_id=reply_to_message_id)
+    await context.bot.send_message(
+        chat_id=chat_id, text=text, parse_mode="HTML", reply_to_message_id=reply_to_message_id
+    )
 
 
 def _is_joining_member(update: ChatMemberUpdated) -> bool:
     old_status = update.old_chat_member.status
     new_status = update.new_chat_member.status
     was_outside = old_status in ("left", "kicked")
-    is_inside = new_status in ("member", "administrator", "creator") or (new_status == "restricted" and update.new_chat_member.is_member)
+    is_inside = new_status in ("member", "administrator", "creator") or (
+        new_status == "restricted" and update.new_chat_member.is_member
+    )
     return was_outside and is_inside
 
 
@@ -1377,11 +1413,15 @@ def _is_bot_added_to_group(update: ChatMemberUpdated, bot_id: int) -> bool:
     old_status = update.old_chat_member.status
     new_status = update.new_chat_member.status
     was_outside = old_status in ("left", "kicked")
-    is_inside = new_status in ("member", "administrator", "creator") or (new_status == "restricted" and update.new_chat_member.is_member)
+    is_inside = new_status in ("member", "administrator", "creator") or (
+        new_status == "restricted" and update.new_chat_member.is_member
+    )
     return was_outside and is_inside
 
 
-async def handle_bot_added_to_group_once(context: ContextTypes.DEFAULT_TYPE, chat_id: int, chat_title: str, adder_user=None) -> None:
+async def handle_bot_added_to_group_once(
+    context: ContextTypes.DEFAULT_TYPE, chat_id: int, chat_title: str, adder_user=None
+) -> None:
     if not mark_bot_added_announced_once(chat_id):
         return
     if adder_user and not adder_user.is_bot:
@@ -1539,7 +1579,9 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
     is_private = update.effective_chat.type == "private"
     if is_private and context.args and context.args[0].lower() == "football":
-        await _prompt_football_language_in_private(context=context, user_id=update.effective_user.id, source_message=update.message)
+        await _prompt_football_language_in_private(
+            context=context, user_id=update.effective_user.id, source_message=update.message
+        )
         return
 
     if is_private:
@@ -1764,7 +1806,9 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await query.answer()
         diff_code = data.split(":", 1)[1]
         lang_code = user_football_lang.get(user_id, "am")
-        await _launch_private_football_game(context=context, user_id=user_id, lang=lang_code, difficulty=diff_code)
+        await _launch_private_football_game(
+            context=context, user_id=user_id, lang=lang_code, difficulty=diff_code
+        )
         return
 
     if data.startswith("game_fb:"):
@@ -1785,9 +1829,17 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         correct_ans = esc(session["choices"][correct_idx])
         if chosen_idx == correct_idx:
             session["score"] += 1
-            banner = f"✅💎 <b>Correct!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"✅💎 <b>ትክክል!</b> <b>{correct_ans}</b>"
+            banner = (
+                f"✅💎 <b>Correct!</b> <b>{correct_ans}</b>"
+                if session.get("lang") == "en"
+                else f"✅💎 <b>ትክክል!</b> <b>{correct_ans}</b>"
+            )
         else:
-            banner = f"❌⚡ <b>Wrong!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"❌⚡ <b>ስህተት!</b> <b>{correct_ans}</b>"
+            banner = (
+                f"❌⚡ <b>Wrong!</b> <b>{correct_ans}</b>"
+                if session.get("lang") == "en"
+                else f"❌⚡ <b>ስህተት!</b> <b>{correct_ans}</b>"
+            )
         await _update_football_message(
             context,
             session,
@@ -1803,14 +1855,20 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
 
     if data == "game_open:dice":
-        await query.edit_message_text("🎲⚡ <b>ዕድል ቁጥር (1–10)</b> ✨", reply_markup=build_dice_keyboard(), parse_mode="HTML")
+        await query.edit_message_text(
+            "🎲⚡ <b>ዕድል ቁጥር (1–10)</b> ✨", reply_markup=build_dice_keyboard(), parse_mode="HTML"
+        )
         return
 
     if data.startswith("game_dice:"):
         guess = int(data.split(":", 1)[1])
         bot_num = random.randint(1, 10)
         outcome = "🎉💎 <b>ትክክል!</b>" if guess == bot_num else f"⚡ የቦቱ ቁጥር <b>{bot_num}</b> ነበር።"
-        await query.edit_message_text(f"🎲⚡ <b>{guess}</b> vs <b>{bot_num}</b>\n\n{outcome}", reply_markup=build_dice_keyboard(), parse_mode="HTML")
+        await query.edit_message_text(
+            f"🎲⚡ <b>{guess}</b> vs <b>{bot_num}</b>\n\n{outcome}",
+            reply_markup=build_dice_keyboard(),
+            parse_mode="HTML",
+        )
         return
 
     if data == "game_open:rps":
@@ -1823,18 +1881,28 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         labels = {"rock": "✊⚡", "paper": "✋💎", "scissors": "✌️✨"}
         if user_choice == bot_choice:
             verdict = "🤝✨ <b>Draw!</b>"
-        elif (user_choice == "rock" and bot_choice == "scissors") or (user_choice == "paper" and bot_choice == "rock") or (user_choice == "scissors" and bot_choice == "paper"):
+        elif (
+            (user_choice == "rock" and bot_choice == "scissors")
+            or (user_choice == "paper" and bot_choice == "rock")
+            or (user_choice == "scissors" and bot_choice == "paper")
+        ):
             verdict = "🏆💎 <b>አሸነፉ!</b>"
         else:
             verdict = "⚡🔥 <b>ቦቱ አሸነፈ!</b>"
-        await query.edit_message_text(f"{labels[user_choice]} vs {labels[bot_choice]}\n\n{verdict}", reply_markup=build_rps_keyboard(), parse_mode="HTML")
+        await query.edit_message_text(
+            f"{labels[user_choice]} vs {labels[bot_choice]}\n\n{verdict}",
+            reply_markup=build_rps_keyboard(),
+            parse_mode="HTML",
+        )
         return
 
     if data == "game_open:quiz":
         session = get_quiz_session(user_id)
         session["lang"] = None
         session["grade"] = None
-        await query.edit_message_text("💎⚡ <b>Quiz Language</b> ✨", reply_markup=build_quiz_lang_keyboard(), parse_mode="HTML")
+        await query.edit_message_text(
+            "💎⚡ <b>Quiz Language</b> ✨", reply_markup=build_quiz_lang_keyboard(), parse_mode="HTML"
+        )
         return
 
     if data.startswith("game_qlang:"):
@@ -1842,7 +1910,9 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         session = get_quiz_session(user_id)
         session["lang"] = lang_code
         session["grade"] = None
-        await query.edit_message_text("💎⚡ <b>Grade (1–12)</b> ✨", reply_markup=build_quiz_grade_keyboard(lang_code), parse_mode="HTML")
+        await query.edit_message_text(
+            "💎⚡ <b>Grade (1–12)</b> ✨", reply_markup=build_quiz_grade_keyboard(lang_code), parse_mode="HTML"
+        )
         return
 
     if data.startswith("game_qgrade:"):
@@ -1909,36 +1979,57 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await query.edit_message_text(
             get_private_start_message_text()
             if is_private
-            else get_group_start_message_text(query.message.chat.title or "ግሩፑ", len(group_start_users[query.message.chat_id])),
+            else get_group_start_message_text(
+                query.message.chat.title or "ግሩፑ", len(group_start_users[query.message.chat_id])
+            ),
             reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
             parse_mode="HTML",
         )
         return
 
     if data == "help_back":
-        await query.edit_message_text("🛡️✨ <b>Help Menu</b> ⚡", reply_markup=build_main_help_keyboard(), parse_mode="HTML")
+        await query.edit_message_text(
+            "🛡️✨ <b>Help Menu</b> ⚡", reply_markup=build_main_help_keyboard(), parse_mode="HTML"
+        )
         return
 
     if data.startswith("help_mod:"):
         mod_key = data.split(":", 1)[1]
         if mod_key in HELP_MODULES:
-            await query.edit_message_text(HELP_MODULES[mod_key][1], reply_markup=build_module_keyboard(mod_key), parse_mode="HTML")
+            await query.edit_message_text(
+                HELP_MODULES[mod_key][1], reply_markup=build_module_keyboard(mod_key), parse_mode="HTML"
+            )
 
 
 async def linkremove_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_owner(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_owner(update, context)
+    ):
         update_single_setting(update.effective_chat.id, "linkremove_enabled", True)
         await update.message.reply_text("🛡️⚡ Link Remove ON ✨", parse_mode="HTML")
 
 
 async def unlinkremove_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_owner(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_owner(update, context)
+    ):
         update_single_setting(update.effective_chat.id, "linkremove_enabled", False)
         await update.message.reply_text("🛡️⚡ Link Remove OFF ✨", parse_mode="HTML")
 
 
 async def setwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         txt = extract_command_text(update.message.text)
         if txt:
             s = get_chat_settings(update.effective_chat.id)
@@ -1948,7 +2039,12 @@ async def setwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 
 async def resetwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         s = get_chat_settings(update.effective_chat.id)
         s["welcome_text"], s["has_custom_welcome"] = DEFAULT_WELCOME, False
         upsert_settings(update.effective_chat.id, s)
@@ -1956,7 +2052,12 @@ async def resetwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 async def setgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         txt = extract_command_text(update.message.text)
         if txt:
             s = get_chat_settings(update.effective_chat.id)
@@ -1966,7 +2067,12 @@ async def setgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 
 async def resetgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         s = get_chat_settings(update.effective_chat.id)
         s["goodbye_text"], s["has_custom_goodbye"] = DEFAULT_GOODBYE, False
         upsert_settings(update.effective_chat.id, s)
@@ -1974,7 +2080,12 @@ async def resetgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 async def welcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         if context.args and context.args[0].lower() in ("on", "off", "yes", "no"):
             enabled = context.args[0].lower() in ("on", "yes")
             update_single_setting(update.effective_chat.id, "welcome_enabled", enabled)
@@ -1982,7 +2093,12 @@ async def welcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 
 async def goodbye_toggle_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         if context.args and context.args[0].lower() in ("on", "off", "yes", "no"):
             enabled = context.args[0].lower() in ("on", "yes")
             update_single_setting(update.effective_chat.id, "goodbye_enabled", enabled)
@@ -1990,7 +2106,12 @@ async def goodbye_toggle_command(update: Update, context: ContextTypes.DEFAULT_T
 
 
 async def setrules_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_admin(update, context):
+    if (
+        update.message
+        and update.effective_chat
+        and update.effective_chat.type != "private"
+        and await is_user_admin(update, context)
+    ):
         txt = extract_command_text(update.message.text)
         if txt:
             update_single_setting(update.effective_chat.id, "rules_text", txt)
@@ -2008,9 +2129,17 @@ async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE)
     remember_chat(update.effective_chat)
     for member in update.message.new_chat_members:
         if member.id == context.bot.id:
-            await handle_bot_added_to_group_once(context, update.effective_chat.id, update.effective_chat.title or "ግሩፑ", update.message.from_user)
+            await handle_bot_added_to_group_once(
+                context, update.effective_chat.id, update.effective_chat.title or "ግሩፑ", update.message.from_user
+            )
         else:
-            await send_welcome_for_member(context, update.effective_chat.id, update.effective_chat.title or "ግሩፑ", member, update.message.message_id)
+            await send_welcome_for_member(
+                context,
+                update.effective_chat.id,
+                update.effective_chat.title or "ግሩፑ",
+                member,
+                update.message.message_id,
+            )
 
 
 async def chat_member_join_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2032,7 +2161,10 @@ async def goodbye_left_member(update: Update, context: ContextTypes.DEFAULT_TYPE
         return
     s = get_chat_settings(update.effective_chat.id)
     if s["goodbye_enabled"]:
-        await update.message.reply_text(format_member_message(get_active_goodbye_template(s), member, update.effective_chat.title or "ግሩፑ"), parse_mode="HTML")
+        await update.message.reply_text(
+            format_member_message(get_active_goodbye_template(s), member, update.effective_chat.title or "ግሩፑ"),
+            parse_mode="HTML",
+        )
 
 
 async def filter_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2046,7 +2178,9 @@ async def filter_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def filters_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat:
         items = get_chat_filters(update.effective_chat.id)
-        await update.message.reply_text("\n".join(f"•⚡ <code>{esc(t)}</code> → {esc(r)}" for t, r in items) or "⚡✨ None", parse_mode="HTML")
+        await update.message.reply_text(
+            "\n".join(f"•⚡ <code>{esc(t)}</code> → {esc(r)}" for t, r in items) or "⚡✨ None", parse_mode="HTML"
+        )
 
 
 async def stop_filter_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2063,7 +2197,13 @@ async def stopall_filters_command(update: Update, context: ContextTypes.DEFAULT_
 
 
 async def antilink_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and context.args and context.args[0].lower() in ("on", "off"):
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and context.args
+        and context.args[0].lower() in ("on", "off")
+    ):
         enabled = context.args[0].lower() == "on"
         update_single_setting(update.effective_chat.id, "antilink", enabled)
         await update.message.reply_text(f"🛡️⚡ Anti-Link {'ON' if enabled else 'OFF'}")
@@ -2102,29 +2242,57 @@ async def words_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 async def info_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat:
-        target = update.message.reply_to_message.from_user if update.message.reply_to_message and update.message.reply_to_message.from_user else update.effective_user
+        target = (
+            update.message.reply_to_message.from_user
+            if update.message.reply_to_message and update.message.reply_to_message.from_user
+            else update.effective_user
+        )
         if target:
             warns = get_user_warnings(update.effective_chat.id, target.id)
-            await update.message.reply_text(f"💎👑 <b>{esc(target.first_name)}</b> | <code>{target.id}</code> | ⚠️ {warns}/{MAX_WARNINGS}", parse_mode="HTML")
+            await update.message.reply_text(
+                f"💎👑 <b>{esc(target.first_name)}</b> | <code>{target.id}</code> | ⚠️ {warns}/{MAX_WARNINGS}",
+                parse_mode="HTML",
+            )
 
 
 async def ban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         u = update.message.reply_to_message.from_user
         await context.bot.ban_chat_member(update.effective_chat.id, u.id)
         await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} banned", parse_mode="HTML")
 
 
 async def tban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user and context.args:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+        and context.args
+    ):
         mins = max(1, int(context.args[0]))
         u = update.message.reply_to_message.from_user
-        await context.bot.ban_chat_member(update.effective_chat.id, u.id, until_date=datetime.now(timezone.utc) + timedelta(minutes=mins))
+        await context.bot.ban_chat_member(
+            update.effective_chat.id, u.id, until_date=datetime.now(timezone.utc) + timedelta(minutes=mins)
+        )
         await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} ({mins}m)", parse_mode="HTML")
 
 
 async def kick_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         u = update.message.reply_to_message.from_user
         await context.bot.ban_chat_member(update.effective_chat.id, u.id)
         await context.bot.unban_chat_member(update.effective_chat.id, u.id)
@@ -2146,7 +2314,13 @@ async def unban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def warn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         u = update.message.reply_to_message.from_user
         count = get_user_warnings(update.effective_chat.id, u.id) + 1
         if count >= MAX_WARNINGS:
@@ -2159,23 +2333,50 @@ async def warn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def unwarn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         set_user_warnings(update.effective_chat.id, update.message.reply_to_message.from_user.id, 0)
         await update.message.reply_text("🛡️💎 Cleared")
 
 
 async def mute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         mins = int(context.args[0]) if context.args and context.args[0].isdigit() else 60
         u = update.message.reply_to_message.from_user
-        await context.bot.restrict_chat_member(update.effective_chat.id, u.id, permissions=ChatPermissions(can_send_messages=False), until_date=datetime.now(timezone.utc) + timedelta(minutes=mins))
+        await context.bot.restrict_chat_member(
+            update.effective_chat.id,
+            u.id,
+            permissions=ChatPermissions(can_send_messages=False),
+            until_date=datetime.now(timezone.utc) + timedelta(minutes=mins),
+        )
         await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} muted", parse_mode="HTML")
 
 
 async def unmute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
+    if (
+        update.message
+        and update.effective_chat
+        and await is_user_admin(update, context)
+        and update.message.reply_to_message
+        and update.message.reply_to_message.from_user
+    ):
         u = update.message.reply_to_message.from_user
-        await context.bot.restrict_chat_member(update.effective_chat.id, u.id, permissions=ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True))
+        await context.bot.restrict_chat_member(
+            update.effective_chat.id,
+            u.id,
+            permissions=ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True),
+        )
         await update.message.reply_text(f"🛡️💎 {esc(u.first_name)} unmuted", parse_mode="HTML")
 
 
@@ -2187,7 +2388,10 @@ async def lock_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 async def unlock_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
-        await context.bot.set_chat_permissions(update.effective_chat.id, ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True))
+        await context.bot.set_chat_permissions(
+            update.effective_chat.id,
+            ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True),
+        )
         await update.message.reply_text("🔓💎 Unlocked")
 
 
@@ -2200,7 +2404,9 @@ async def slowmode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 async def pin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message:
-        await context.bot.pin_chat_message(update.effective_chat.id, update.message.reply_to_message.message_id, disable_notification=True)
+        await context.bot.pin_chat_message(
+            update.effective_chat.id, update.message.reply_to_message.message_id, disable_notification=True
+        )
         await update.message.reply_text("📌💎 Pinned")
 
 
@@ -2219,7 +2425,9 @@ async def purge_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
                 pass
 
 
-async def _issue_instant_warning_and_delete(update: Update, context: ContextTypes.DEFAULT_TYPE, notice_text: str) -> None:
+async def _issue_instant_warning_and_delete(
+    update: Update, context: ContextTypes.DEFAULT_TYPE, notice_text: str
+) -> None:
     msg, chat, user = update.message, update.effective_chat, update.effective_user
     if not msg or not chat:
         return
@@ -2257,7 +2465,9 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
             if update.message.photo or update.message.document:
                 context.user_data["awaiting_payment_ss"] = None
                 sender = update.effective_user
-                sender_info = f"@{sender.username}" if sender and sender.username else str(sender.id if sender else "")
+                sender_info = (
+                    f"@{sender.username}" if sender and sender.username else str(sender.id if sender else "")
+                )
                 try:
                     await context.bot.send_message(
                         chat_id=ADMIN_EXCHANGE_USERNAME,
@@ -2313,10 +2523,14 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
             lower_text = text.lower()
             if s["linkremove_enabled"]:
                 if LINK_PATTERN.search(text):
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ሊንክ ክልክል ነው።")
+                    await _issue_instant_warning_and_delete(
+                        update, context, f"🛡️⚡ <b>{user_name_esc}</b> ሊንክ ክልክል ነው።"
+                    )
                     return
                 if BILGINA_LONKO_PATTERN.search(text):
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ብልግና/Lonko ክልክል ነው።")
+                    await _issue_instant_warning_and_delete(
+                        update, context, f"🛡️⚡ <b>{user_name_esc}</b> ብልግና/Lonko ክልክል ነው።"
+                    )
                     return
             if LINK_PATTERN.search(text) and s["antilink"]:
                 try:
@@ -2326,7 +2540,9 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
                 return
             for word in bad_words:
                 if word in lower_text:
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ክልክል ቃል።")
+                    await _issue_instant_warning_and_delete(
+                        update, context, f"🛡️⚡ <b>{user_name_esc}</b> ክልክል ቃል።"
+                    )
                     return
 
     if text:
@@ -2344,7 +2560,8 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         mentioned_bot = bool(bot_username_lower and f"@{bot_username_lower}" in lower_text)
         looks_like_question = "?" in text or "？" in text or any(
-            q_word in lower_text for q_word in ("ምንድን", "ማነው", "ማናት", "እንዴት", "ለምን", "ስንት", "የት", "what", "who", "how", "why")
+            q_word in lower_text
+            for q_word in ("ምንድን", "ማነው", "ማናት", "እንዴት", "ለምን", "ስንት", "የት", "what", "who", "how", "why")
         )
         if replied_to_bot or mentioned_bot or looks_like_question:
             sender_name = update.effective_user.first_name if update.effective_user else None
@@ -2365,4 +2582,99 @@ async def post_init(application) -> None:
 
 
 def build_app():
-    request = HTTPXRequest(connect_timeout=30.0, read_timeout=30.0, write_
+    request = HTTPXRequest(
+        connect_timeout=30.0,
+        read_timeout=30.0,
+        write_timeout=30.0,
+        pool_timeout=30.0,
+    )
+    app = ApplicationBuilder().token(BOT_TOKEN).request(request).post_init(post_init).build()
+
+    app.add_handler(CommandHandler("start", start_command))
+    app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("game", game_command))
+    app.add_handler(CommandHandler("dls", dls_command))
+    app.add_handler(CommandHandler("efootball", efootball_command))
+    app.add_handler(CommandHandler("send", send_to_user_command))
+    app.add_handler(CommandHandler("broadcast", broadcast_command))
+    app.add_handler(CallbackQueryHandler(help_callback_handler, pattern=r"^(help_|start_|game_|shop_)"))
+
+    app.add_handler(CommandHandler("linkremove", linkremove_command))
+    app.add_handler(CommandHandler("unlinkremove", unlinkremove_command))
+    app.add_handler(CommandHandler("setwelcome", setwelcome_command))
+    app.add_handler(CommandHandler("resetwelcome", resetwelcome_command))
+    app.add_handler(CommandHandler("setgoodbye", setgoodbye_command))
+    app.add_handler(CommandHandler("resetgoodbye", resetgoodbye_command))
+    app.add_handler(CommandHandler("welcome", welcome_command))
+    app.add_handler(CommandHandler("goodbye", goodbye_toggle_command))
+    app.add_handler(CommandHandler("setrules", setrules_command))
+    app.add_handler(CommandHandler("rules", rules_command))
+    app.add_handler(CommandHandler("filter", filter_command))
+    app.add_handler(CommandHandler("filters", filters_command))
+    app.add_handler(CommandHandler("stop", stop_filter_command))
+    app.add_handler(CommandHandler("stopall", stopall_filters_command))
+    app.add_handler(CommandHandler("antilink", antilink_command))
+    app.add_handler(CommandHandler("setflood", setflood_command))
+    app.add_handler(CommandHandler("addword", addword_command))
+    app.add_handler(CommandHandler("delword", delword_command))
+    app.add_handler(CommandHandler("words", words_command))
+    app.add_handler(CommandHandler("info", info_command))
+    app.add_handler(CommandHandler("ban", ban_command))
+    app.add_handler(CommandHandler("tban", tban_command))
+    app.add_handler(CommandHandler("kick", kick_command))
+    app.add_handler(CommandHandler("unban", unban_command))
+    app.add_handler(CommandHandler("warn", warn_command))
+    app.add_handler(CommandHandler("unwarn", unwarn_command))
+    app.add_handler(CommandHandler("mute", mute_command))
+    app.add_handler(CommandHandler("unmute", unmute_command))
+    app.add_handler(CommandHandler("lock", lock_command))
+    app.add_handler(CommandHandler("unlock", unlock_command))
+    app.add_handler(CommandHandler("slowmode", slowmode_command))
+    app.add_handler(CommandHandler("pin", pin_command))
+    app.add_handler(CommandHandler("unpin", unpin_command))
+    app.add_handler(CommandHandler("purge", purge_command))
+
+    app.add_handler(ChatMemberHandler(chat_member_join_handler, ChatMemberHandler.CHAT_MEMBER))
+    app.add_handler(ChatMemberHandler(chat_member_join_handler, ChatMemberHandler.MY_CHAT_MEMBER))
+    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_member))
+    app.add_handler(MessageHandler(filters.StatusUpdate.LEFT_CHAT_MEMBER, goodbye_left_member))
+    app.add_handler(
+        MessageHandler(
+            (filters.TEXT | filters.CAPTION | filters.PHOTO | filters.VIDEO | filters.Document.ALL) & ~filters.COMMAND,
+            message_guard_filter,
+        )
+    )
+    return app
+
+
+def main() -> None:
+    if not BOT_TOKEN:
+        raise RuntimeError("BOT_TOKEN is missing.")
+    init_db()
+    start_keep_alive_server()
+
+    while True:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            app = build_app()
+            logging.info("24/7 Group Bot is running...")
+            app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=False)
+        except Conflict as exc:
+            logging.warning(f"Another bot instance is polling ({exc}). Retrying in 10s...")
+            time.sleep(10)
+        except (TimedOut, NetworkError) as exc:
+            logging.warning(f"Network/timeout error ({exc}). Retrying in 5s...")
+            time.sleep(5)
+        except Exception as exc:
+            logging.error(f"Unexpected error ({exc}). Retrying in 5s...")
+            time.sleep(5)
+        finally:
+            try:
+                loop.close()
+            except Exception:
+                pass
+
+
+if __name__ == "__main__":
+    main()
