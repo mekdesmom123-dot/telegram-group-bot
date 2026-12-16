@@ -47,8 +47,6 @@ DB_PATH = os.getenv("DB_PATH", "group_bot.db")
 
 ADMIN_EXCHANGE_USERNAME = "@kingslash2"
 TELEBIRR_PHONE = "0913152765"
-YOUR_GROUP_LINK = os.getenv("YOUR_GROUP_LINK", "https://t.me/dls_ethiopia_chat").strip()
-YOUR_GROUP_NAME = os.getenv("YOUR_GROUP_NAME", "Yonatan VIP Community").strip()
 
 MAX_WARNINGS = 3
 FLOOD_WINDOW_SECONDS = 5
@@ -154,34 +152,32 @@ def _resolved_bot_username(bot_username: str | None) -> str:
 
 def build_share_bot_invite_message(bot_username: str | None = None) -> str:
     uname = _resolved_bot_username(bot_username)
-    group_part = f"✨ ግሩፕ፡ {YOUR_GROUP_NAME} ({YOUR_GROUP_LINK})\n" if YOUR_GROUP_LINK else ""
     return (
-        "✨ ⚡ ይህን ድንቅ ቦት አሁኑኑ ይሞክሩ! ⚡ ✨\n\n"
-        "💎 DLS Diamond & Season Pass 🎟️\n"
-        "🪙 eFootball Coins & Starter Sets\n"
+        "✨ ⚡ ፈጣንና አስተማማኝ አገልግሎት! ⚡ ✨\n\n"
+        "💎 DLS Diamond &amp; Season Pass 🎟️\n"
+        "🪙 eFootball Coins &amp; Starter Sets\n"
         f"🔄 Account Exchange በታማኝ Admin ({ADMIN_EXCHANGE_USERNAME})\n"
-        "📲 ፈጣን ክፍያ በ Telebirr\n"
-        f"{group_part}\n"
-        f"👉 ለመጀመር እዚህ ይግቡና START ይበሉ፡\nhttps://t.me/{uname}?start=invite"
+        "📲 በ Telebirr ፈጣን ክፍያ\n\n"
+        f"👉 አሁኑኑ ይግቡና START ይበሉ፡\nhttps://t.me/{uname}?start=invite"
     )
 
 
 def _call_gemini_sync(prompt_text: str, sender_name: str | None = None) -> str:
     cleaned = re.sub(r"@\w+", "", prompt_text).strip()
     if not cleaned:
-        return "⚡ አቤት? ምን ልርዳዎት?"
+        return "⚡✨ አቤት? ምን ልርዳዎት?"
 
     api_key = (GEMINI_API_KEY or "").strip()
     if not api_key or api_key == "YOUR_GEMINI_API_KEY":
-        return f"⚡ ሰላም {esc(sender_name or 'ጓደኛ')}! <code>GEMINI_API_KEY</code> ያስገቡ።"
+        return f"⚡✨ ሰላም {esc(sender_name or 'ጓደኛ')}!"
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"gemini-2.5-flash:generateContent?key={api_key}"
     )
     system_instruction = (
-        "You are a helpful, friendly Telegram group AI assistant created by Yonatan Asmamaw. "
-        "Reply clearly and concisely in the same language the user writes in (Amharic, English, or Amharic written in Latin script)."
+        "You are a helpful, friendly Telegram group AI assistant. "
+        "Reply clearly and concisely in the same language the user writes in."
     )
     payload = {
         "systemInstruction": {"parts": [{"text": system_instruction}]},
@@ -207,11 +203,11 @@ def _call_gemini_sync(prompt_text: str, sender_name: str | None = None) -> str:
                 parts = candidates[0].get("content", {}).get("parts") or []
                 reply_text = "".join(p.get("text", "") for p in parts).strip()
                 if reply_text:
-                    return f"⚡ {esc(reply_text)}"
+                    return f"⚡✨ {esc(reply_text)}"
     except Exception as exc:
         logging.warning(f"Gemini AI request failed: {exc}")
 
-    return "⚡ አሁን AI መልስ ማምጣት አልቻለም።"
+    return "⚡✨ አሁን AI መልስ ማምጣት አልቻለም።"
 
 
 async def generate_group_ai_reply(prompt_text: str, sender_name: str | None = None) -> str:
@@ -245,18 +241,18 @@ def _build_grade_specific_quiz_bank() -> list[tuple[str, int, str, list[str], in
 QUIZ_BANK: list[tuple[str, int, str, list[str], int]] = _build_grade_specific_quiz_bank()
 
 DEFAULT_RULES = (
-    "🛡️ <b>የግሩፑ ደንቦች ✨</b>\n"
+    "🛡️✨ <b>የግሩፑ ደንቦች</b>\n"
     "1. እርስ በርስ በአክብሮት ይነጋገሩ።\n"
     "2. ስፓም፣ ሊንክ እና የተከለከሉ ቃላት አይላኩ።\n"
     "3. የግሩፑን ዓላማ ይጠብቁ።"
 )
 
 DEFAULT_WELCOME = (
-    "✨ <b>እንኳን ወደ {chat_title} በደህና መጡ፣ {name}!</b>\n"
-    "የግሩፑን ደንቦች ለማየት /rules ይላኩ።"
+    "✨👑 <b>እንኳን ወደ {chat_title} በደህና መጡ፣ {name}!</b> ⚡\n"
+    "🛡️ የግሩፑን ደንቦች ለማየት /rules ይላኩ።"
 )
 
-DEFAULT_GOODBYE = "✨ <b>{name}</b> ከ <b>{chat_title}</b> ወጥቷል።"
+DEFAULT_GOODBYE = "✨⚡ <b>{name}</b> ከ <b>{chat_title}</b> ወጥቷል።"
 
 flood_tracker: dict[tuple[int, int], deque[float]] = defaultdict(deque)
 recent_welcomes: dict[tuple[int, int], float] = {}
@@ -393,9 +389,9 @@ def _format_football_text(session: dict, status_banner: str | None = None, chose
     prompt = "Who is this player?" if lang == "en" else "ይህ ተጫዋች ማነው?"
     clue = esc(session.get("clue_en") if lang == "en" else session.get("clue_am") or "")
     header = (
-        f"🔒 <b>Private</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
+        f"🔒✨ <b>Private</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
         if lang == "en"
-        else f"🔒 <b>በግል</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
+        else f"🔒✨ <b>በግል</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
     )
     lines = [header]
     if status_banner:
@@ -419,7 +415,7 @@ def build_football_lang_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="✨ አማርኛ", callback_data="game_fblang:am"),
                 InlineKeyboardButton(text="⚡ English", callback_data="game_fblang:en"),
             ],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
@@ -437,15 +433,15 @@ def build_football_keyboard(session: dict, chosen_idx: int | None = None, locked
             elif idx == chosen_idx:
                 label = f"❌ {opt}"
         buttons.append([InlineKeyboardButton(text=label, callback_data=f"game_fb:{token}:{idx}")])
-    buttons.append([InlineKeyboardButton(text="⬅️ Lobby", callback_data="game_lobby")])
+    buttons.append([InlineKeyboardButton(text="⬅️⚡ Lobby", callback_data="game_lobby")])
     return InlineKeyboardMarkup(buttons)
 
 
 def build_football_finished_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="🔄 ድጋሚ ተጫወት", callback_data="game_open:football")],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text="🔄⚡ ድጋሚ ተጫወት", callback_data="game_open:football")],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
@@ -463,7 +459,7 @@ async def _prompt_football_language_in_private(context: ContextTypes.DEFAULT_TYP
     try:
         await context.bot.send_message(
             chat_id=user_id,
-            text="⚡ <b>Football Quiz (10s)</b>\nቋንቋ ይምረጡ / Choose language:",
+            text="⚡💎 <b>Football Quiz (10s)</b> ✨\nቋንቋ ይምረጡ / Choose language:",
             reply_markup=build_football_lang_keyboard(),
             parse_mode="HTML",
         )
@@ -471,8 +467,8 @@ async def _prompt_football_language_in_private(context: ContextTypes.DEFAULT_TYP
         link = _private_football_deeplink(context.bot.username)
         if source_message and link:
             await source_message.reply_text(
-                "🔒 በግል (Private) ብቻ ይሰራል።",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(text="🔒 በግል ክፈት", url=link)]]),
+                "🔒⚡ በግል (Private) ብቻ ይሰራል።",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(text="🔒⚡ በግል ክፈት", url=link)]]),
                 parse_mode="HTML",
             )
 
@@ -547,9 +543,9 @@ async def _advance_to_next_football_step(user_id: int, session: dict, context: C
         final_score = session["score"]
         percent = int((final_score / FOOTBALL_ROUND_LENGTH) * 100)
         summary = (
-            f"🏁 <b>Finished!</b>\n• Score: <b>{final_score}/{FOOTBALL_ROUND_LENGTH}</b> (<b>{percent}%</b>)"
+            f"🏁✨ <b>Finished!</b>\n• Score: <b>{final_score}/{FOOTBALL_ROUND_LENGTH}</b> (<b>{percent}%</b>)"
             if session.get("lang") == "en"
-            else f"🏁 <b>ተጠናቋል!</b>\n• ውጤት፡ <b>{final_score}/{FOOTBALL_ROUND_LENGTH}</b> (<b>{percent}%</b>)"
+            else f"🏁✨ <b>ተጠናቋል!</b>\n• ውጤት፡ <b>{final_score}/{FOOTBALL_ROUND_LENGTH}</b> (<b>{percent}%</b>)"
         )
         await _update_football_message(context, session, summary, build_football_finished_keyboard())
         return
@@ -571,7 +567,7 @@ async def _football_countdown_loop(user_id: int, token: int, context: ContextTyp
             else:
                 session["answered"] = True
                 correct_ans = esc(session["choices"][session["correct_idx"]])
-                banner = f"⏰ <b>Time up!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"⏰ <b>ጊዜ አልቋል!</b> <b>{correct_ans}</b>"
+                banner = f"⏰⚡ <b>Time up!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"⏰⚡ <b>ጊዜ አልቋል!</b> <b>{correct_ans}</b>"
                 await _update_football_message(
                     context,
                     session,
@@ -601,7 +597,7 @@ def build_quiz_lang_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="✨ አማርኛ", callback_data="game_qlang:am"),
                 InlineKeyboardButton(text="⚡ English", callback_data="game_qlang:en"),
             ],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
@@ -611,11 +607,11 @@ def build_quiz_grade_keyboard(lang: str) -> InlineKeyboardMarkup:
     for start_g in (1, 5, 9):
         rows.append(
             [
-                InlineKeyboardButton(text=f"{g}" if lang == "en" else f"{g}ኛ", callback_data=f"game_qgrade:{g}")
+                InlineKeyboardButton(text=f"{g} ⚡" if lang == "en" else f"{g}ኛ ✨", callback_data=f"game_qgrade:{g}")
                 for g in range(start_g, start_g + 4)
             ]
         )
-    rows.append([InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")])
+    rows.append([InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -629,16 +625,16 @@ def build_game_lobby_keyboard(bot_username: str | None = None) -> InlineKeyboard
     return InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(text="🎲 ዕድል ቁጥር", callback_data="game_open:dice"),
-                InlineKeyboardButton(text="✊✋✌️ RPS", callback_data="game_open:rps"),
+                InlineKeyboardButton(text="🎲⚡ ዕድል ቁጥር", callback_data="game_open:dice"),
+                InlineKeyboardButton(text="✊✋✌️✨ RPS", callback_data="game_open:rps"),
             ],
             [
                 fb_button,
-                InlineKeyboardButton(text="💎 Quiz (10)", callback_data="game_open:quiz"),
+                InlineKeyboardButton(text="💎⚡ Quiz (10)", callback_data="game_open:quiz"),
             ],
             [
-                InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
-                InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main"),
+                InlineKeyboardButton(text="💳💎 Payment", callback_data="shop_pay_menu"),
+                InlineKeyboardButton(text="⬅️✨ ወደ /start", callback_data="start_back_main"),
             ],
         ]
     )
@@ -647,9 +643,9 @@ def build_game_lobby_keyboard(bot_username: str | None = None) -> InlineKeyboard
 def build_dice_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text=str(n), callback_data=f"game_dice:{n}") for n in range(1, 6)],
-            [InlineKeyboardButton(text=str(n), callback_data=f"game_dice:{n}") for n in range(6, 11)],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text=f"{n} ⚡", callback_data=f"game_dice:{n}") for n in range(1, 6)],
+            [InlineKeyboardButton(text=f"{n} 💎", callback_data=f"game_dice:{n}") for n in range(6, 11)],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
@@ -658,41 +654,38 @@ def build_rps_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(text="✊", callback_data="game_rps:rock"),
-                InlineKeyboardButton(text="✋", callback_data="game_rps:paper"),
-                InlineKeyboardButton(text="✌️", callback_data="game_rps:scissors"),
+                InlineKeyboardButton(text="✊⚡", callback_data="game_rps:rock"),
+                InlineKeyboardButton(text="✋💎", callback_data="game_rps:paper"),
+                InlineKeyboardButton(text="✌️✨", callback_data="game_rps:scissors"),
             ],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
 
 def build_quiz_keyboard(q_idx: int, choices: list[str]) -> InlineKeyboardMarkup:
-    buttons = [[InlineKeyboardButton(text=c, callback_data=f"game_quiz:{q_idx}:{i}")] for i, c in enumerate(choices)]
-    buttons.append([InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")])
+    buttons = [[InlineKeyboardButton(text=f"💎 {c}", callback_data=f"game_quiz:{q_idx}:{i}")] for i, c in enumerate(choices)]
+    buttons.append([InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")])
     return InlineKeyboardMarkup(buttons)
 
 
 def build_quiz_finished_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="🔄 ድጋሚ ተጫወት", callback_data="game_quiz_restart")],
-            [InlineKeyboardButton(text="⬅️ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            [InlineKeyboardButton(text="🔄⚡ ድጋሚ ተጫወት", callback_data="game_quiz_restart")],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
 
 
-def build_payment_menu_keyboard(bot_username: str | None = None) -> InlineKeyboardMarkup:
-    share_query = build_share_bot_invite_message(bot_username)
+def build_payment_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(text="💎 DLS", callback_data="shop_pay_acc:dls"),
-                InlineKeyboardButton(text="🪙 eFootball", callback_data="shop_pay_acc:efootball"),
+                InlineKeyboardButton(text="💎✨ DLS", callback_data="shop_pay_acc:dls"),
+                InlineKeyboardButton(text="🪙⚡ eFootball", callback_data="shop_pay_acc:efootball"),
             ],
-            [InlineKeyboardButton(text="🔄 Admin (Exchanging Tools)", callback_data="shop_ex_info")],
-            [InlineKeyboardButton(text="📤 Share this bot", switch_inline_query=share_query)],
-            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+            [InlineKeyboardButton(text="⬅️✨ ወደ /start", callback_data="start_back_main")],
         ]
     )
 
@@ -701,8 +694,8 @@ def build_share_bot_keyboard(bot_username: str | None = None) -> InlineKeyboardM
     share_query = build_share_bot_invite_message(bot_username)
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="📤 Share this bot", switch_inline_query=share_query)],
-            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
+            [InlineKeyboardButton(text="📤✨ Share this bot", switch_inline_query=share_query)],
+            [InlineKeyboardButton(text="⬅️⚡ ወደ /start", callback_data="start_back_main")],
         ]
     )
 
@@ -710,8 +703,8 @@ def build_share_bot_keyboard(bot_username: str | None = None) -> InlineKeyboardM
 def build_exchange_info_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="💳 ወደ Payment", callback_data="shop_pay_menu")],
-            [InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")],
+            [InlineKeyboardButton(text="💳💎 ወደ Payment", callback_data="shop_pay_menu")],
+            [InlineKeyboardButton(text="⬅️✨ ወደ /start", callback_data="start_back_main")],
         ]
     )
 
@@ -719,9 +712,9 @@ def build_exchange_info_keyboard() -> InlineKeyboardMarkup:
 def build_dls_categories_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="💎 Diamond", callback_data="shop_dls_cat:diamond")],
-            [InlineKeyboardButton(text="🎟️ Season Pass", callback_data="shop_dls_cat:seasonpass")],
-            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
+            [InlineKeyboardButton(text="💎✨ Diamond", callback_data="shop_dls_cat:diamond")],
+            [InlineKeyboardButton(text="🎟️⚡ Season Pass", callback_data="shop_dls_cat:seasonpass")],
+            [InlineKeyboardButton(text="⬅️💎 ወደ Payment", callback_data="shop_pay_menu")],
         ]
     )
 
@@ -741,7 +734,7 @@ def build_dls_diamond_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="2,850 💎 · 8,000 ብር", callback_data="shop_pkg:dls_dia_2850"),
                 InlineKeyboardButton(text="6,000 💎 · 16,000 ብር", callback_data="shop_pkg:dls_dia_6000"),
             ],
-            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_pay_acc:dls")],
+            [InlineKeyboardButton(text="⬅️💎 ተመለስ", callback_data="shop_pay_acc:dls")],
         ]
     )
 
@@ -749,9 +742,9 @@ def build_dls_diamond_keyboard() -> InlineKeyboardMarkup:
 def build_dls_season_pass_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton(text="🎟️ Season Pass · 640 ብር", callback_data="shop_pkg:dls_sp_std")],
-            [InlineKeyboardButton(text="🎟️ Premium Pass · 1,920 ብር", callback_data="shop_pkg:dls_sp_prem")],
-            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data="shop_pay_acc:dls")],
+            [InlineKeyboardButton(text="🎟️✨ Season Pass · 640 ብር", callback_data="shop_pkg:dls_sp_std")],
+            [InlineKeyboardButton(text="🎟️👑 Premium Pass · 1,920 ብር", callback_data="shop_pkg:dls_sp_prem")],
+            [InlineKeyboardButton(text="⬅️💎 ተመለስ", callback_data="shop_pay_acc:dls")],
         ]
     )
 
@@ -776,7 +769,7 @@ def build_efootball_packages_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="Suárez Set · 119 ብር", callback_data="shop_pkg:ef_set_suarez"),
                 InlineKeyboardButton(text="Casillas Set · 359 ብር", callback_data="shop_pkg:ef_set_casillas"),
             ],
-            [InlineKeyboardButton(text="⬅️ ወደ Payment", callback_data="shop_pay_menu")],
+            [InlineKeyboardButton(text="⬅️💎 ወደ Payment", callback_data="shop_pay_menu")],
         ]
     )
 
@@ -785,10 +778,10 @@ def build_yes_no_buy_keyboard(pkg_code: str, back_callback: str) -> InlineKeyboa
     return InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(text="✅ አዎ፣ እገዛለሁ", callback_data=f"shop_buy_yes:{pkg_code}"),
-                InlineKeyboardButton(text="❌ ይቅር", callback_data=f"shop_buy_no:{pkg_code}"),
+                InlineKeyboardButton(text="✅💎 አዎ፣ እገዛለሁ", callback_data=f"shop_buy_yes:{pkg_code}"),
+                InlineKeyboardButton(text="❌⚡ ይቅር", callback_data=f"shop_buy_no:{pkg_code}"),
             ],
-            [InlineKeyboardButton(text="⬅️ ተመለስ", callback_data=back_callback)],
+            [InlineKeyboardButton(text="⬅️✨ ተመለስ", callback_data=back_callback)],
         ]
     )
 
@@ -797,24 +790,28 @@ def build_start_keyboard(bot_username: str | None = None, is_private: bool = Tru
     uname = _resolved_bot_username(bot_username)
     rows: list[list[InlineKeyboardButton]] = [
         [
-            InlineKeyboardButton(text="⚡ ጨዋታ", callback_data="game_lobby"),
-            InlineKeyboardButton(text="🛡️ Help", callback_data="help_back"),
+            InlineKeyboardButton(text="⚡💎 ጨዋታ", callback_data="game_lobby"),
+            InlineKeyboardButton(text="🛡️✨ Help", callback_data="help_back"),
         ],
         [
-            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+            InlineKeyboardButton(text="💳💎 Payment", callback_data="shop_pay_menu"),
         ],
     ]
-    if YOUR_GROUP_LINK:
-        rows.append([InlineKeyboardButton(text=f"✨ {YOUR_GROUP_NAME[:26]}", url=YOUR_GROUP_LINK)])
     if is_private and uname:
         rows.append(
             [
                 InlineKeyboardButton(
-                    text="➕ ወደ ግሩፕ ያክሉ",
+                    text="➕⚡ ወደ ግሩፕ ያክሉ",
                     url=f"https://t.me/{uname}?startgroup=true",
                 )
             ]
         )
+    rows.append(
+        [
+            InlineKeyboardButton(text="📤✨ Share this bot", callback_data="shop_share_view"),
+            InlineKeyboardButton(text="🔄💎 Admin (Exchanging Tools)", callback_data="shop_ex_info"),
+        ]
+    )
     return InlineKeyboardMarkup(rows)
 
 
@@ -822,20 +819,22 @@ def build_group_added_keyboard(bot_username: str | None = None) -> InlineKeyboar
     uname = _resolved_bot_username(bot_username)
     rows: list[list[InlineKeyboardButton]] = [
         [
-            InlineKeyboardButton(text="🛡️ Help", callback_data="help_back"),
-            InlineKeyboardButton(text="⚡ ጨዋታ", callback_data="game_lobby"),
+            InlineKeyboardButton(text="🛡️✨ Help", callback_data="help_back"),
+            InlineKeyboardButton(text="⚡💎 ጨዋታ", callback_data="game_lobby"),
         ],
         [
-            InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu"),
+            InlineKeyboardButton(text="💳💎 Payment", callback_data="shop_pay_menu"),
+        ],
+        [
+            InlineKeyboardButton(text="📤✨ Share this bot", callback_data="shop_share_view"),
+            InlineKeyboardButton(text="🔄💎 Admin (Exchanging Tools)", callback_data="shop_ex_info"),
         ],
     ]
-    if YOUR_GROUP_LINK:
-        rows.append([InlineKeyboardButton(text=f"✨ {YOUR_GROUP_NAME[:26]}", url=YOUR_GROUP_LINK)])
     if uname:
         rows.append(
             [
                 InlineKeyboardButton(
-                    text="⚡ በግል ይጀምሩ",
+                    text="⚡👑 በግል ይጀምሩ",
                     url=f"https://t.me/{uname}?start=from_group",
                 )
             ]
@@ -861,13 +860,13 @@ def build_main_help_keyboard() -> InlineKeyboardMarkup:
     for idx in range(0, len(ordered_keys), 2):
         pair = ordered_keys[idx : idx + 2]
         rows.append([InlineKeyboardButton(text=HELP_MODULES[k][0], callback_data=f"help_mod:{k}") for k in pair])
-    rows.append([InlineKeyboardButton(text="💳 Payment", callback_data="shop_pay_menu")])
-    rows.append([InlineKeyboardButton(text="⬅️ ወደ /start", callback_data="start_back_main")])
+    rows.append([InlineKeyboardButton(text="💳💎 Payment", callback_data="shop_pay_menu")])
+    rows.append([InlineKeyboardButton(text="⬅️✨ ወደ /start", callback_data="start_back_main")])
     return InlineKeyboardMarkup(rows)
 
 
 def build_module_keyboard(module_key: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([[InlineKeyboardButton(text="⬅️ Help", callback_data="help_back")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton(text="⬅️🛡️ Help", callback_data="help_back")]])
 
 
 def init_db() -> None:
@@ -1218,16 +1217,10 @@ async def handle_bot_added_to_group_once(context: ContextTypes.DEFAULT_TYPE, cha
         return
     if adder_user and not adder_user.is_bot:
         remember_user(adder_user)
-    group_line = (
-        f"✨ <b>የእኛ ግሩፕ፡</b> <a href=\"{esc(YOUR_GROUP_LINK)}\">{esc(YOUR_GROUP_NAME)}</a>\n"
-        if YOUR_GROUP_LINK
-        else f"✨ <b>የእኛ ግሩፕ፡</b> {esc(YOUR_GROUP_NAME)}\n"
-    )
     msg = (
-        f"✨ <b>እንኳን ወደ {esc(chat_title)} በደህና መጡ!</b> ⚡\n\n"
-        f"{group_line}"
+        f"✨👑 <b>እንኳን ወደ {esc(chat_title)} በደህና መጡ!</b> ⚡💎\n\n"
         "💎 DLS Diamond &amp; Season Pass 🎟️ · 🪙 eFootball Coins · 🔄 Account Exchange\n"
-        "🚀 ለመጀመር <b>/start</b> ይላኩ!"
+        "🛡️ ለመጀመር <b>/start</b> ይላኩ!"
     )
     await context.bot.send_message(
         chat_id=chat_id,
@@ -1237,34 +1230,33 @@ async def handle_bot_added_to_group_once(context: ContextTypes.DEFAULT_TYPE, cha
     )
 
 
-def get_private_start_message_text() -> str:
-    group_cta = (
-        f"✨ <b>የእኛ ግሩፕ፡</b> <a href=\"{esc(YOUR_GROUP_LINK)}\">{esc(YOUR_GROUP_NAME)}</a>\n"
-        if YOUR_GROUP_LINK
-        else f"✨ <b>የእኛ ግሩፕ፡</b> {esc(YOUR_GROUP_NAME)}\n"
-    )
+def get_pre_start_notice_text() -> str:
     return (
-        "✨ <b>እንኳን በደህና መጡ!</b> ⚡\n\n"
-        f"{group_cta}"
-        "• 💎 <b>DLS:</b> Diamond &amp; Season Pass 🎟️ በታማኝና ፈጣን አገልግሎት\n"
-        "• 🪙 <b>eFootball:</b> Coins &amp; Starter Sets በቀጥታ በ Telebirr 📲\n"
-        "• 🔄 <b>Account Exchange:</b> በታማኝ Admin (<b>@kingslash2</b>) በኩል\n"
-        "• 🛡️ <b>Group Management:</b> ግሩፕዎን ለማስተዳደር ሙሉ ድጋፍ\n\n"
-        "ለዝርዝር ትዕዛዞች <b>Help</b> ቁልፍን ይጫኑ።"
+        "⚡✨ <b>ፈጣን ማስታወቂያ 💎</b>\n"
+        f"ታማኝ አገልግሎት · ፈጣን ማስረከብ · Admin <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> · Telebirr 📲"
+    )
+
+
+def get_private_start_message_text() -> str:
+    return (
+        f"{get_pre_start_notice_text()}\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "✨👑 <b>ሰላም! እንኳን በደህና መጡ!</b> ⚡💎\n\n"
+        "• 💎✨ <b>DLS:</b> Diamond &amp; Season Pass 🎟️ በታማኝና ፈጣን አገልግሎት\n"
+        "• 🪙⚡ <b>eFootball:</b> Coins &amp; Starter Sets በቀጥታ በ Telebirr 📲\n"
+        f"• 🔄🛡️ <b>Admin (Exchanging Tools):</b> በታማኝ Admin (<b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>)\n"
+        "• 🛡️⚡ <b>Group Tools:</b> ግሩፕዎን ለመጠበቅና ለማስተዳደር ሙሉ ድጋፍ\n\n"
+        "🎯 ከታች ካሉት ቁልፎች የሚፈልጉትን ይምረጡ።"
     )
 
 
 def get_group_start_message_text(chat_title: str, total_started: int) -> str:
-    group_cta = (
-        f"✨ <b>የእኛ ግሩፕ፡</b> <a href=\"{esc(YOUR_GROUP_LINK)}\">{esc(YOUR_GROUP_NAME)}</a>\n"
-        if YOUR_GROUP_LINK
-        else ""
-    )
     return (
-        f"✨ <b>እንኳን ወደ {esc(chat_title)} በደህና መጡ!</b> ⚡\n\n"
-        f"{group_cta}"
-        f"• 💎 /start ያሉ አባላት፡ <b>{total_started}</b>\n"
-        "• 🛡️ ለእገዛ <b>Help</b> ቁልፍን ይጫኑ።"
+        f"{get_pre_start_notice_text()}\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        f"✨👑 <b>እንኳን ወደ {esc(chat_title)} በደህና መጡ!</b> ⚡💎\n\n"
+        f"• 💎⚡ /start ያሉ አባላት፡ <b>{total_started}</b>\n"
+        "• 🛡️✨ ለእገዛ <b>Help</b> ቁልፍን ይጫኑ።"
     )
 
 
@@ -1274,7 +1266,7 @@ async def game_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if update.effective_user:
         remember_user(update.effective_user)
     await update.message.reply_text(
-        "⚡ <b>የመዝናኛ ጨዋታ</b> ✨\nጨዋታ ይምረጡ፦",
+        "⚡💎 <b>የመዝናኛ ጨዋታ</b> ✨🎯\nጨዋታ ይምረጡ፦",
         reply_markup=build_game_lobby_keyboard(context.bot.username),
         parse_mode="HTML",
     )
@@ -1286,7 +1278,7 @@ async def dls_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if update.effective_user:
         remember_user(update.effective_user)
     await update.message.reply_text(
-        "💎 <b>DLS</b>\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
+        "💎✨ <b>DLS</b> ⚡\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
         reply_markup=build_dls_categories_keyboard(),
         parse_mode="HTML",
     )
@@ -1298,7 +1290,7 @@ async def efootball_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     if update.effective_user:
         remember_user(update.effective_user)
     await update.message.reply_text(
-        "🪙 <b>eFootball</b>\nጥቅል እና የብር መጠን ይምረጡ፦",
+        "🪙⚡ <b>eFootball</b> ✨\nጥቅል እና የብር መጠን ይምረጡ፦",
         reply_markup=build_efootball_packages_keyboard(),
         parse_mode="HTML",
     )
@@ -1312,7 +1304,7 @@ async def send_to_user_command(update: Update, context: ContextTypes.DEFAULT_TYP
     raw = extract_command_text(update.message.text)
     parts = raw.split(maxsplit=1)
     if len(parts) < 2:
-        await update.message.reply_text("📩 አጠቃቀም፡ /send &lt;@username ወይም ID&gt; &lt;መልእክት&gt;", parse_mode="HTML")
+        await update.message.reply_text("📩✨ አጠቃቀም፡ /send &lt;@username ወይም ID&gt; &lt;መልእክት&gt;", parse_mode="HTML")
         return
     target_token, msg_body = parts[0].strip(), parts[1].strip()
     target_id: int | None = None
@@ -1330,17 +1322,17 @@ async def send_to_user_command(update: Update, context: ContextTypes.DEFAULT_TYP
         except ValueError:
             target_id = None
     if not target_id:
-        await update.message.reply_text("⚠️ ተጠቃሚው አልተገኘም።")
+        await update.message.reply_text("⚠️✨ ተጠቃሚው አልተገኘም።")
         return
     try:
         await context.bot.send_message(
             chat_id=target_id,
-            text=f"📩 <b>ከ {esc(ADMIN_EXCHANGE_USERNAME)} የተላከ መልእክት ✨</b>\n\n{esc(msg_body)}",
+            text=f"📩✨ <b>ከ {esc(ADMIN_EXCHANGE_USERNAME)} የተላከ መልእክት</b> ⚡\n\n{esc(msg_body)}",
             parse_mode="HTML",
         )
-        await update.message.reply_text("✅ መልእክቱ ተልኳል።")
+        await update.message.reply_text("✅💎 መልእክቱ ተልኳል።")
     except Exception as exc:
-        await update.message.reply_text(f"❌ መላክ አልተቻለም፡ {esc(exc)}")
+        await update.message.reply_text(f"❌⚡ መላክ አልተቻለም፡ {esc(exc)}")
 
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1350,7 +1342,7 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         return
     body = extract_command_text(update.message.text)
     if not body:
-        await update.message.reply_text("📢 አጠቃቀም፡ /broadcast &lt;መልእክት&gt;", parse_mode="HTML")
+        await update.message.reply_text("📢✨ አጠቃቀም፡ /broadcast &lt;መልእክት&gt;", parse_mode="HTML")
         return
     chat_ids = get_known_chat_ids()
     if update.effective_chat.type != "private" and update.effective_chat.id not in chat_ids:
@@ -1360,13 +1352,13 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         try:
             await context.bot.send_message(
                 chat_id=cid,
-                text=f"📢 <b>{esc(YOUR_GROUP_NAME)} ✨</b>\n\n{esc(body)}",
+                text=f"📢⚡ <b>ማስታወቂያ ✨</b>\n\n{esc(body)}",
                 parse_mode="HTML",
             )
             sent_count += 1
         except Exception:
             pass
-    await update.message.reply_text(f"📢 በ <b>{sent_count}</b> ግሩፖች ተልኳል።", parse_mode="HTML")
+    await update.message.reply_text(f"📢💎 በ <b>{sent_count}</b> ግሩፖች ተልኳል።", parse_mode="HTML")
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1405,7 +1397,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         group_famous_announced.add(chat_id)
         await context.bot.send_message(
             chat_id=chat_id,
-            text=f"⚡ <b>{esc(chat_title)}</b> ውስጥ <b>{total_started}</b> አባላት /start ብለዋል! ✨",
+            text=f"⚡💎 <b>{esc(chat_title)}</b> ውስጥ <b>{total_started}</b> አባላት /start ብለዋል! ✨🔥",
             parse_mode="HTML",
         )
 
@@ -1416,7 +1408,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if update.effective_user:
         remember_user(update.effective_user)
     await update.message.reply_text(
-        "🛡️ <b>Help Menu ✨</b>",
+        "🛡️✨ <b>Help Menu</b> ⚡",
         reply_markup=build_main_help_keyboard(),
         parse_mode="HTML",
     )
@@ -1441,13 +1433,20 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await query.answer()
         context.user_data["awaiting_payment_ss"] = None
         await query.edit_message_text(
-            "💳 <b>Payment &amp; Exchange ✨</b>\n\n"
+            "💳💎 <b>Payment</b> ✨⚡\n\n"
             "የሚፈልጉትን ምርጫ ይምረጡ፦\n"
-            "• 💎 <b>DLS:</b> Diamond &amp; Season Pass 🎟️\n"
-            "• 🪙 <b>eFootball:</b> Coins &amp; Starter Sets\n"
-            f"• 🔄 <b>Admin (Exchanging Tools):</b> <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>\n"
-            "• 📤 <b>Share this bot:</b> ቦቱን ለሌሎች ያጋሩ",
-            reply_markup=build_payment_menu_keyboard(context.bot.username),
+            "• 💎✨ <b>DLS</b> (Diamond &amp; Season Pass 🎟️)\n"
+            "• 🪙⚡ <b>eFootball</b> (Coins &amp; Starter Sets)",
+            reply_markup=build_payment_menu_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    if data == "shop_share_view":
+        await query.answer()
+        await query.edit_message_text(
+            f"📤✨ <b>Share this bot</b> ⚡💎\n\n{build_share_bot_invite_message(context.bot.username)}",
+            reply_markup=build_share_bot_keyboard(context.bot.username),
             parse_mode="HTML",
         )
         return
@@ -1455,10 +1454,10 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if data == "shop_ex_info":
         await query.answer()
         await query.edit_message_text(
-            "🔄 <b>Admin (Exchanging Tools) ✨</b>\n\n"
+            "🔄💎 <b>Admin (Exchanging Tools)</b> ✨⚡\n\n"
             f"የ <b>DLS</b> ወይም <b>eFootball</b> አካውንትዎን ከሰው ጋር በአስተማማኝ ሁኔታ እንደ <b>Admin</b> "
             f"ሆኖ ለማቀያየር (Exchange) <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ያነጋግሩ።\n\n"
-            f"🛡️ የታመነ Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>",
+            f"🛡️👑 የታመነ Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>",
             reply_markup=build_exchange_info_keyboard(),
             parse_mode="HTML",
         )
@@ -1469,13 +1468,13 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         acc_type = data.split(":", 1)[1]
         if acc_type == "dls":
             await query.edit_message_text(
-                "💎 <b>DLS</b>\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
+                "💎✨ <b>DLS</b> ⚡\n• 💎 <b>Diamond</b>\n• 🎟️ <b>Season Pass</b>",
                 reply_markup=build_dls_categories_keyboard(),
                 parse_mode="HTML",
             )
         elif acc_type == "efootball":
             await query.edit_message_text(
-                "🪙 <b>eFootball</b>\nጥቅል እና የብር መጠን ይምረጡ፦",
+                "🪙⚡ <b>eFootball</b> ✨\nጥቅል እና የብር መጠን ይምረጡ፦",
                 reply_markup=build_efootball_packages_keyboard(),
                 parse_mode="HTML",
             )
@@ -1486,13 +1485,13 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         cat = data.split(":", 1)[1]
         if cat == "diamond":
             await query.edit_message_text(
-                "💎 <b>DLS Diamond</b>\nየሚፈልጉትን ጥቅል ይምረጡ፦",
+                "💎✨ <b>DLS Diamond</b> ⚡\nየሚፈልጉትን ጥቅል ይምረጡ፦",
                 reply_markup=build_dls_diamond_keyboard(),
                 parse_mode="HTML",
             )
         elif cat == "seasonpass":
             await query.edit_message_text(
-                "🎟️ <b>DLS Season Pass</b>\nየሚፈልጉትን Pass ይምረጡ፦",
+                "🎟️⚡ <b>DLS Season Pass</b> ✨\nየሚፈልጉትን Pass ይምረጡ፦",
                 reply_markup=build_dls_season_pass_keyboard(),
                 parse_mode="HTML",
             )
@@ -1511,9 +1510,9 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
             else ("shop_dls_cat:seasonpass" if pkg_code.startswith("dls_sp_") else "shop_pay_acc:efootball")
         )
         await query.edit_message_text(
-            f"💎 <b>{esc(label)}</b>\n"
-            f"💵 ዋጋ፡ <b>{esc(birr)} ብር</b>\n"
-            f"🛡️ አገልግሎት፡ ፈጣንና አስተማማኝ (<b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>)\n\n"
+            f"💎⚡ <b>{esc(label)}</b> ✨\n"
+            f"💵💰 ዋጋ፡ <b>{esc(birr)} ብር</b>\n"
+            f"🛡️👑 አገልግሎት፡ ፈጣንና አስተማማኝ (<b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>)\n\n"
             f"በ <b>{esc(birr)} ብር</b> ይገዛሉ?",
             reply_markup=build_yes_no_buy_keyboard(pkg_code, back_cb),
             parse_mode="HTML",
@@ -1528,13 +1527,13 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         context.user_data["awaiting_payment_ss"] = pkg_code
 
         pay_text = (
-            f"📲 <b>Telebirr ክፍያ ✨</b>\n\n"
-            f"• ጥቅል፡ <b>{esc(label)}</b>\n"
-            f"• የሚገባ የብር መጠን፡ <b>{esc(birr)} ብር</b>\n"
-            f"• Telebirr ቁጥር፡ <code>{esc(TELEBIRR_PHONE)}</code>\n"
-            f"• ማረጋገጫ Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>\n\n"
+            f"📲⚡ <b>Telebirr ክፍያ</b> 💎✨\n\n"
+            f"• 🎯 ጥቅል፡ <b>{esc(label)}</b>\n"
+            f"• 💰 የሚገባ የብር መጠን፡ <b>{esc(birr)} ብር</b>\n"
+            f"• 📲 Telebirr ቁጥር፡ <code>{esc(TELEBIRR_PHONE)}</code>\n"
+            f"• 🛡️👑 ማረጋገጫ Admin፡ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b>\n\n"
             f"ቁጥሩን Copy አድርገው በ Telebirr <b>{esc(birr)} ብር</b> ካስገቡ በኋላ <b>Screenshot 🧾</b> እዚህ ይላኩ። "
-            "ክፍያዎ ሲረጋገጥ ወዲያውኑ እናስረክባለን።"
+            "ክፍያዎ ሲረጋገጥ ወዲያውኑ በታማኝነት እናስረክባለን።"
         )
         await query.edit_message_text(pay_text, parse_mode="HTML")
         return
@@ -1543,7 +1542,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await query.answer()
         context.user_data["awaiting_payment_ss"] = None
         await query.edit_message_text(
-            "✨ ግዢው ተሰርዟል።",
+            "✨⚡ ግዢው ተሰርዟል።",
             reply_markup=build_start_keyboard(context.bot.username, is_private=is_private),
             parse_mode="HTML",
         )
@@ -1552,7 +1551,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if data == "game_lobby":
         await query.answer()
         await query.edit_message_text(
-            "⚡ <b>የመዝናኛ ጨዋታ</b> ✨",
+            "⚡💎 <b>የመዝናኛ ጨዋታ</b> ✨🎯",
             reply_markup=build_game_lobby_keyboard(context.bot.username),
             parse_mode="HTML",
         )
@@ -1561,12 +1560,12 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if data == "game_open:football":
         if not is_private:
             link = _private_football_deeplink(context.bot.username)
-            await query.answer("🔒 በግል (Private) ብቻ ይሰራል!", show_alert=True)
+            await query.answer("🔒⚡ በግል (Private) ብቻ ይሰራል!", show_alert=True)
             if link:
                 await context.bot.send_message(
                     chat_id=query.message.chat_id,
-                    text="🔒 በግል (Private) ብቻ ይሰራል።",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(text="🔒 በግል ክፈት", url=link)]]),
+                    text="🔒⚡ በግል (Private) ብቻ ይሰራል።",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(text="🔒⚡ በግል ክፈት", url=link)]]),
                     parse_mode="HTML",
                 )
             return
@@ -1576,7 +1575,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
 
     if data.startswith("game_fblang:"):
         if not is_private:
-            await query.answer("🔒 በግል (Private) ብቻ ይሰራል።", show_alert=True)
+            await query.answer("🔒⚡ በግል (Private) ብቻ ይሰራል።", show_alert=True)
             return
         await query.answer()
         await _launch_private_football_game(context=context, user_id=user_id, lang=data.split(":", 1)[1])
@@ -1584,7 +1583,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
 
     if data.startswith("game_fb:"):
         if not is_private:
-            await query.answer("🔒 በግል (Private) ብቻ ይሰራል።", show_alert=True)
+            await query.answer("🔒⚡ በግል (Private) ብቻ ይሰራል።", show_alert=True)
             return
         await query.answer()
         _, tok_str, c_str = data.split(":", 2)
@@ -1600,9 +1599,9 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         correct_ans = esc(session["choices"][correct_idx])
         if chosen_idx == correct_idx:
             session["score"] += 1
-            banner = f"✅ <b>Correct!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"✅ <b>ትክክል!</b> <b>{correct_ans}</b>"
+            banner = f"✅💎 <b>Correct!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"✅💎 <b>ትክክል!</b> <b>{correct_ans}</b>"
         else:
-            banner = f"❌ <b>Wrong!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"❌ <b>ስህተት!</b> <b>{correct_ans}</b>"
+            banner = f"❌⚡ <b>Wrong!</b> <b>{correct_ans}</b>" if session.get("lang") == "en" else f"❌⚡ <b>ስህተት!</b> <b>{correct_ans}</b>"
         await _update_football_message(
             context,
             session,
@@ -1618,38 +1617,38 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     await query.answer()
 
     if data == "game_open:dice":
-        await query.edit_message_text("🎲 <b>ዕድል ቁጥር (1–10)</b>", reply_markup=build_dice_keyboard(), parse_mode="HTML")
+        await query.edit_message_text("🎲⚡ <b>ዕድል ቁጥር (1–10)</b> ✨", reply_markup=build_dice_keyboard(), parse_mode="HTML")
         return
 
     if data.startswith("game_dice:"):
         guess = int(data.split(":", 1)[1])
         bot_num = random.randint(1, 10)
-        outcome = "🎉 <b>ትክክል!</b>" if guess == bot_num else f"⚡ የቦቱ ቁጥር <b>{bot_num}</b> ነበር።"
-        await query.edit_message_text(f"🎲 <b>{guess}</b> vs <b>{bot_num}</b>\n\n{outcome}", reply_markup=build_dice_keyboard(), parse_mode="HTML")
+        outcome = "🎉💎 <b>ትክክል!</b>" if guess == bot_num else f"⚡ የቦቱ ቁጥር <b>{bot_num}</b> ነበር።"
+        await query.edit_message_text(f"🎲⚡ <b>{guess}</b> vs <b>{bot_num}</b>\n\n{outcome}", reply_markup=build_dice_keyboard(), parse_mode="HTML")
         return
 
     if data == "game_open:rps":
-        await query.edit_message_text("✊✋✌️ <b>RPS</b>", reply_markup=build_rps_keyboard(), parse_mode="HTML")
+        await query.edit_message_text("✊✋✌️✨ <b>RPS</b>", reply_markup=build_rps_keyboard(), parse_mode="HTML")
         return
 
     if data.startswith("game_rps:"):
         user_choice = data.split(":", 1)[1]
         bot_choice = random.choice(["rock", "paper", "scissors"])
-        labels = {"rock": "✊", "paper": "✋", "scissors": "✌️"}
+        labels = {"rock": "✊⚡", "paper": "✋💎", "scissors": "✌️✨"}
         if user_choice == bot_choice:
-            verdict = "🤝 <b>Draw!</b>"
+            verdict = "🤝✨ <b>Draw!</b>"
         elif (user_choice == "rock" and bot_choice == "scissors") or (user_choice == "paper" and bot_choice == "rock") or (user_choice == "scissors" and bot_choice == "paper"):
-            verdict = "🏆 <b>አሸነፉ!</b>"
+            verdict = "🏆💎 <b>አሸነፉ!</b>"
         else:
-            verdict = "⚡ <b>ቦቱ አሸነፈ!</b>"
-        await query.edit_message_text(f"✊✋✌️ {labels[user_choice]} vs {labels[bot_choice]}\n\n{verdict}", reply_markup=build_rps_keyboard(), parse_mode="HTML")
+            verdict = "⚡🔥 <b>ቦቱ አሸነፈ!</b>"
+        await query.edit_message_text(f"{labels[user_choice]} vs {labels[bot_choice]}\n\n{verdict}", reply_markup=build_rps_keyboard(), parse_mode="HTML")
         return
 
     if data == "game_open:quiz":
         session = get_quiz_session(user_id)
         session["lang"] = None
         session["grade"] = None
-        await query.edit_message_text("💎 <b>Quiz Language</b>", reply_markup=build_quiz_lang_keyboard(), parse_mode="HTML")
+        await query.edit_message_text("💎⚡ <b>Quiz Language</b> ✨", reply_markup=build_quiz_lang_keyboard(), parse_mode="HTML")
         return
 
     if data.startswith("game_qlang:"):
@@ -1657,7 +1656,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         session = get_quiz_session(user_id)
         session["lang"] = lang_code
         session["grade"] = None
-        await query.edit_message_text("💎 <b>Grade (1–12)</b>", reply_markup=build_quiz_grade_keyboard(lang_code), parse_mode="HTML")
+        await query.edit_message_text("💎⚡ <b>Grade (1–12)</b> ✨", reply_markup=build_quiz_grade_keyboard(lang_code), parse_mode="HTML")
         return
 
     if data.startswith("game_qgrade:"):
@@ -1669,7 +1668,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         state = get_or_create_daily_quiz(user_id, start_new_round=False)
         q_idx, question, choices = pick_random_question_for_user(user_id, lang_code, grade_num)
         await query.edit_message_text(
-            f"💎 <b>Quiz ({state['round_answered'] + 1}/{QUIZ_ROUND_LENGTH})</b>\n\n<b>{esc(question)}</b>",
+            f"💎⚡ <b>Quiz ({state['round_answered'] + 1}/{QUIZ_ROUND_LENGTH})</b> ✨\n\n<b>{esc(question)}</b>",
             reply_markup=build_quiz_keyboard(q_idx, choices),
             parse_mode="HTML",
         )
@@ -1682,7 +1681,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         get_or_create_daily_quiz(user_id, start_new_round=True)
         q_idx, question, choices = pick_random_question_for_user(user_id, lang_code, grade_num)
         await query.edit_message_text(
-            f"💎 <b>Quiz (1/{QUIZ_ROUND_LENGTH})</b>\n\n<b>{esc(question)}</b>",
+            f"💎⚡ <b>Quiz (1/{QUIZ_ROUND_LENGTH})</b> ✨\n\n<b>{esc(question)}</b>",
             reply_markup=build_quiz_keyboard(q_idx, choices),
             parse_mode="HTML",
         )
@@ -1700,11 +1699,11 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
             state["round_correct"] += 1
             state["daily_correct"] += 1
         correct_ans_esc = esc(choices[correct_idx])
-        result_line = f"✅ <b>{correct_ans_esc}</b>" if is_correct else f"❌ <b>{correct_ans_esc}</b>"
+        result_line = f"✅💎 <b>{correct_ans_esc}</b>" if is_correct else f"❌⚡ <b>{correct_ans_esc}</b>"
         if state["round_answered"] >= QUIZ_ROUND_LENGTH:
             state["completed_round"] = True
             await query.edit_message_text(
-                f"{result_line}\n\n🏁 <b>{state['round_correct']}/{QUIZ_ROUND_LENGTH}</b>",
+                f"{result_line}\n\n🏁✨ <b>{state['round_correct']}/{QUIZ_ROUND_LENGTH}</b>",
                 reply_markup=build_quiz_finished_keyboard(),
                 parse_mode="HTML",
             )
@@ -1714,7 +1713,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
             user_id, session.get("lang") or q_lang, session.get("grade") or q_grade
         )
         await query.edit_message_text(
-            f"{result_line}\n\n💎 <b>{state['round_answered'] + 1}/{QUIZ_ROUND_LENGTH}</b>\n<b>{esc(next_q)}</b>",
+            f"{result_line}\n\n💎⚡ <b>{state['round_answered'] + 1}/{QUIZ_ROUND_LENGTH}</b>\n<b>{esc(next_q)}</b>",
             reply_markup=build_quiz_keyboard(next_idx, next_choices),
             parse_mode="HTML",
         )
@@ -1731,7 +1730,7 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     if data == "help_back":
-        await query.edit_message_text("🛡️ <b>Help Menu ✨</b>", reply_markup=build_main_help_keyboard(), parse_mode="HTML")
+        await query.edit_message_text("🛡️✨ <b>Help Menu</b> ⚡", reply_markup=build_main_help_keyboard(), parse_mode="HTML")
         return
 
     if data.startswith("help_mod:"):
@@ -1743,13 +1742,13 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
 async def linkremove_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_owner(update, context):
         update_single_setting(update.effective_chat.id, "linkremove_enabled", True)
-        await update.message.reply_text("🛡️ Link Remove ON", parse_mode="HTML")
+        await update.message.reply_text("🛡️⚡ Link Remove ON ✨", parse_mode="HTML")
 
 
 async def unlinkremove_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and update.effective_chat.type != "private" and await is_user_owner(update, context):
         update_single_setting(update.effective_chat.id, "linkremove_enabled", False)
-        await update.message.reply_text("🛡️ Link Remove OFF", parse_mode="HTML")
+        await update.message.reply_text("🛡️⚡ Link Remove OFF ✨", parse_mode="HTML")
 
 
 async def setwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1759,7 +1758,7 @@ async def setwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
             s = get_chat_settings(update.effective_chat.id)
             s["welcome_text"], s["has_custom_welcome"] = txt, True
             upsert_settings(update.effective_chat.id, s)
-            await update.message.reply_text("✨ Welcome saved")
+            await update.message.reply_text("✨💎 Welcome saved")
 
 
 async def resetwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1767,7 +1766,7 @@ async def resetwelcome_command(update: Update, context: ContextTypes.DEFAULT_TYP
         s = get_chat_settings(update.effective_chat.id)
         s["welcome_text"], s["has_custom_welcome"] = DEFAULT_WELCOME, False
         upsert_settings(update.effective_chat.id, s)
-        await update.message.reply_text("✨ Welcome reset")
+        await update.message.reply_text("✨⚡ Welcome reset")
 
 
 async def setgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1777,7 +1776,7 @@ async def setgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
             s = get_chat_settings(update.effective_chat.id)
             s["goodbye_text"], s["has_custom_goodbye"] = txt, True
             upsert_settings(update.effective_chat.id, s)
-            await update.message.reply_text("✨ Goodbye saved")
+            await update.message.reply_text("✨💎 Goodbye saved")
 
 
 async def resetgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1785,7 +1784,7 @@ async def resetgoodbye_command(update: Update, context: ContextTypes.DEFAULT_TYP
         s = get_chat_settings(update.effective_chat.id)
         s["goodbye_text"], s["has_custom_goodbye"] = DEFAULT_GOODBYE, False
         upsert_settings(update.effective_chat.id, s)
-        await update.message.reply_text("✨ Goodbye reset")
+        await update.message.reply_text("✨⚡ Goodbye reset")
 
 
 async def welcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1793,7 +1792,7 @@ async def welcome_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if context.args and context.args[0].lower() in ("on", "off", "yes", "no"):
             enabled = context.args[0].lower() in ("on", "yes")
             update_single_setting(update.effective_chat.id, "welcome_enabled", enabled)
-            await update.message.reply_text(f"✨ Welcome {'ON' if enabled else 'OFF'}")
+            await update.message.reply_text(f"✨💎 Welcome {'ON' if enabled else 'OFF'}")
 
 
 async def goodbye_toggle_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1801,7 +1800,7 @@ async def goodbye_toggle_command(update: Update, context: ContextTypes.DEFAULT_T
         if context.args and context.args[0].lower() in ("on", "off", "yes", "no"):
             enabled = context.args[0].lower() in ("on", "yes")
             update_single_setting(update.effective_chat.id, "goodbye_enabled", enabled)
-            await update.message.reply_text(f"✨ Goodbye {'ON' if enabled else 'OFF'}")
+            await update.message.reply_text(f"✨💎 Goodbye {'ON' if enabled else 'OFF'}")
 
 
 async def setrules_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1809,7 +1808,7 @@ async def setrules_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         txt = extract_command_text(update.message.text)
         if txt:
             update_single_setting(update.effective_chat.id, "rules_text", txt)
-            await update.message.reply_text("🛡️ Rules updated")
+            await update.message.reply_text("🛡️💎 Rules updated")
 
 
 async def rules_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1855,33 +1854,33 @@ async def filter_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         parsed = parse_filter_args(extract_command_text(update.message.text))
         if parsed:
             set_chat_filter(update.effective_chat.id, parsed[0], parsed[1])
-            await update.message.reply_text("⚡ Filter saved")
+            await update.message.reply_text("⚡💎 Filter saved")
 
 
 async def filters_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat:
         items = get_chat_filters(update.effective_chat.id)
-        await update.message.reply_text("\n".join(f"• <code>{esc(t)}</code> → {esc(r)}" for t, r in items) or "⚡ None", parse_mode="HTML")
+        await update.message.reply_text("\n".join(f"•⚡ <code>{esc(t)}</code> → {esc(r)}" for t, r in items) or "⚡✨ None", parse_mode="HTML")
 
 
 async def stop_filter_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         trig = extract_command_text(update.message.text)
         if trig and delete_chat_filter(update.effective_chat.id, trig):
-            await update.message.reply_text("⚡ Filter removed")
+            await update.message.reply_text("⚡✨ Filter removed")
 
 
 async def stopall_filters_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         removed = clear_all_chat_filters(update.effective_chat.id)
-        await update.message.reply_text(f"⚡ {removed} removed")
+        await update.message.reply_text(f"⚡💎 {removed} removed")
 
 
 async def antilink_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and context.args and context.args[0].lower() in ("on", "off"):
         enabled = context.args[0].lower() == "on"
         update_single_setting(update.effective_chat.id, "antilink", enabled)
-        await update.message.reply_text(f"🛡️ Anti-Link {'ON' if enabled else 'OFF'}")
+        await update.message.reply_text(f"🛡️⚡ Anti-Link {'ON' if enabled else 'OFF'}")
 
 
 async def setflood_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1889,7 +1888,7 @@ async def setflood_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         try:
             limit = max(0, int(context.args[0]))
             update_single_setting(update.effective_chat.id, "flood_limit", limit)
-            await update.message.reply_text(f"⚡ Flood: {limit}")
+            await update.message.reply_text(f"⚡💎 Flood: {limit}")
         except ValueError:
             pass
 
@@ -1899,20 +1898,20 @@ async def addword_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         w = extract_command_text(update.message.text)
         if w:
             add_bad_word(update.effective_chat.id, w)
-            await update.message.reply_text("🛡️ Added")
+            await update.message.reply_text("🛡️💎 Added")
 
 
 async def delword_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         w = extract_command_text(update.message.text)
         if w and remove_bad_word(update.effective_chat.id, w):
-            await update.message.reply_text("🛡️ Removed")
+            await update.message.reply_text("🛡️✨ Removed")
 
 
 async def words_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat:
         words = get_bad_words(update.effective_chat.id)
-        await update.message.reply_text("\n".join(f"• <code>{esc(w)}</code>" for w in words) or "🛡️ Empty", parse_mode="HTML")
+        await update.message.reply_text("\n".join(f"•🛡️ <code>{esc(w)}</code>" for w in words) or "🛡️✨ Empty", parse_mode="HTML")
 
 
 async def info_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1920,14 +1919,14 @@ async def info_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         target = update.message.reply_to_message.from_user if update.message.reply_to_message and update.message.reply_to_message.from_user else update.effective_user
         if target:
             warns = get_user_warnings(update.effective_chat.id, target.id)
-            await update.message.reply_text(f"💎 <b>{esc(target.first_name)}</b> | <code>{target.id}</code> | ⚠️ {warns}/{MAX_WARNINGS}", parse_mode="HTML")
+            await update.message.reply_text(f"💎👑 <b>{esc(target.first_name)}</b> | <code>{target.id}</code> | ⚠️ {warns}/{MAX_WARNINGS}", parse_mode="HTML")
 
 
 async def ban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
         u = update.message.reply_to_message.from_user
         await context.bot.ban_chat_member(update.effective_chat.id, u.id)
-        await update.message.reply_text(f"🛡️ {esc(u.first_name)} banned", parse_mode="HTML")
+        await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} banned", parse_mode="HTML")
 
 
 async def tban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1935,7 +1934,7 @@ async def tban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         mins = max(1, int(context.args[0]))
         u = update.message.reply_to_message.from_user
         await context.bot.ban_chat_member(update.effective_chat.id, u.id, until_date=datetime.now(timezone.utc) + timedelta(minutes=mins))
-        await update.message.reply_text(f"🛡️ {esc(u.first_name)} ({mins}m)", parse_mode="HTML")
+        await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} ({mins}m)", parse_mode="HTML")
 
 
 async def kick_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1943,7 +1942,7 @@ async def kick_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         u = update.message.reply_to_message.from_user
         await context.bot.ban_chat_member(update.effective_chat.id, u.id)
         await context.bot.unban_chat_member(update.effective_chat.id, u.id)
-        await update.message.reply_text(f"🛡️ {esc(u.first_name)} kicked", parse_mode="HTML")
+        await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} kicked", parse_mode="HTML")
 
 
 async def unban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1957,7 +1956,7 @@ async def unban_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         if user_id:
             await context.bot.unban_chat_member(update.effective_chat.id, user_id)
             set_user_warnings(update.effective_chat.id, user_id, 0)
-            await update.message.reply_text("🛡️ Unbanned")
+            await update.message.reply_text("🛡️💎 Unbanned")
 
 
 async def warn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1967,16 +1966,16 @@ async def warn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         if count >= MAX_WARNINGS:
             await context.bot.ban_chat_member(update.effective_chat.id, u.id)
             set_user_warnings(update.effective_chat.id, u.id, 0)
-            await update.message.reply_text(f"🛡️ {esc(u.first_name)} banned", parse_mode="HTML")
+            await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} banned", parse_mode="HTML")
         else:
             set_user_warnings(update.effective_chat.id, u.id, count)
-            await update.message.reply_text(f"⚠️ {esc(u.first_name)} ({count}/{MAX_WARNINGS})", parse_mode="HTML")
+            await update.message.reply_text(f"⚠️⚡ {esc(u.first_name)} ({count}/{MAX_WARNINGS})", parse_mode="HTML")
 
 
 async def unwarn_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
         set_user_warnings(update.effective_chat.id, update.message.reply_to_message.from_user.id, 0)
-        await update.message.reply_text("🛡️ Cleared")
+        await update.message.reply_text("🛡️💎 Cleared")
 
 
 async def mute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1984,45 +1983,45 @@ async def mute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         mins = int(context.args[0]) if context.args and context.args[0].isdigit() else 60
         u = update.message.reply_to_message.from_user
         await context.bot.restrict_chat_member(update.effective_chat.id, u.id, permissions=ChatPermissions(can_send_messages=False), until_date=datetime.now(timezone.utc) + timedelta(minutes=mins))
-        await update.message.reply_text(f"🛡️ {esc(u.first_name)} muted", parse_mode="HTML")
+        await update.message.reply_text(f"🛡️⚡ {esc(u.first_name)} muted", parse_mode="HTML")
 
 
 async def unmute_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message and update.message.reply_to_message.from_user:
         u = update.message.reply_to_message.from_user
         await context.bot.restrict_chat_member(update.effective_chat.id, u.id, permissions=ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True))
-        await update.message.reply_text(f"🛡️ {esc(u.first_name)} unmuted", parse_mode="HTML")
+        await update.message.reply_text(f"🛡️💎 {esc(u.first_name)} unmuted", parse_mode="HTML")
 
 
 async def lock_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         await context.bot.set_chat_permissions(update.effective_chat.id, ChatPermissions(can_send_messages=False))
-        await update.message.reply_text("🔒 Locked")
+        await update.message.reply_text("🔒⚡ Locked")
 
 
 async def unlock_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         await context.bot.set_chat_permissions(update.effective_chat.id, ChatPermissions(can_send_messages=True, can_send_photos=True, can_send_videos=True))
-        await update.message.reply_text("🔓 Unlocked")
+        await update.message.reply_text("🔓💎 Unlocked")
 
 
 async def slowmode_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and context.args:
         sec = 0 if context.args[0].lower() in ("off", "0") else max(0, int(context.args[0]))
         await context.bot.set_chat_slow_mode_delay(update.effective_chat.id, sec)
-        await update.message.reply_text(f"⚡ Slowmode: {sec}s")
+        await update.message.reply_text(f"⚡💎 Slowmode: {sec}s")
 
 
 async def pin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context) and update.message.reply_to_message:
         await context.bot.pin_chat_message(update.effective_chat.id, update.message.reply_to_message.message_id, disable_notification=True)
-        await update.message.reply_text("📌 Pinned")
+        await update.message.reply_text("📌💎 Pinned")
 
 
 async def unpin_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message and update.effective_chat and await is_user_admin(update, context):
         await context.bot.unpin_chat_message(update.effective_chat.id)
-        await update.message.reply_text("📍 Unpinned")
+        await update.message.reply_text("📍⚡ Unpinned")
 
 
 async def purge_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2048,10 +2047,10 @@ async def _issue_instant_warning_and_delete(update: Update, context: ContextType
     if count >= MAX_WARNINGS:
         await context.bot.ban_chat_member(chat.id, user.id)
         set_user_warnings(chat.id, user.id, 0)
-        await context.bot.send_message(chat.id, f"🛡️ {esc(user.first_name)} banned", parse_mode="HTML")
+        await context.bot.send_message(chat.id, f"🛡️⚡ {esc(user.first_name)} banned", parse_mode="HTML")
     else:
         set_user_warnings(chat.id, user.id, count)
-        await context.bot.send_message(chat.id, f"{notice_text}\n⚠️ ({count}/{MAX_WARNINGS})", parse_mode="HTML")
+        await context.bot.send_message(chat.id, f"{notice_text}\n⚠️⚡ ({count}/{MAX_WARNINGS})", parse_mode="HTML")
 
 
 async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2076,7 +2075,7 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
                 try:
                     await context.bot.send_message(
                         chat_id=ADMIN_EXCHANGE_USERNAME,
-                        text=f"🧾 <b>Screenshot ({esc(label)} — {esc(birr)} ብር)</b>\n• ከ፡ {esc(sender_info)}",
+                        text=f"🧾💎 <b>Screenshot ({esc(label)} — {esc(birr)} ብር)</b>\n• ከ፡ {esc(sender_info)}",
                         parse_mode="HTML",
                     )
                     await update.message.forward(chat_id=ADMIN_EXCHANGE_USERNAME)
@@ -2084,13 +2083,13 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
                     logging.warning(f"Forward payment proof failed: {exc}")
 
                 await update.message.reply_text(
-                    f"🧾 የ <b>{esc(birr)} ብር</b> Screenshot ለ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ተልኳል። ✨\n"
-                    "ክፍያዎ ሲረጋገጥ ወዲያውኑ እናስረክባለን።",
+                    f"🧾💎 የ <b>{esc(birr)} ብር</b> Screenshot ለ <b>{esc(ADMIN_EXCHANGE_USERNAME)}</b> ተልኳል። ✨⚡\n"
+                    "ክፍያዎ ሲረጋገጥ ወዲያውኑ በታማኝነት እናስረክባለን።",
                     parse_mode="HTML",
                 )
             else:
                 await update.message.reply_text(
-                    f"📲 እባክዎን የ <b>{esc(birr)} ብር</b> Telebirr <b>Screenshot</b> ይላኩ።",
+                    f"📲⚡ እባክዎን የ <b>{esc(birr)} ብር</b> Telebirr <b>Screenshot 🧾</b> ይላኩ።",
                     parse_mode="HTML",
                 )
             return
@@ -2128,10 +2127,10 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
             lower_text = text.lower()
             if s["linkremove_enabled"]:
                 if LINK_PATTERN.search(text):
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️ <b>{user_name_esc}</b> ሊንክ ክልክል ነው።")
+                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ሊንክ ክልክል ነው።")
                     return
                 if BILGINA_LONKO_PATTERN.search(text):
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️ <b>{user_name_esc}</b> ብልግና/Lonko ክልክል ነው።")
+                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ብልግና/Lonko ክልክል ነው።")
                     return
             if LINK_PATTERN.search(text) and s["antilink"]:
                 try:
@@ -2141,7 +2140,7 @@ async def message_guard_filter(update: Update, context: ContextTypes.DEFAULT_TYP
                 return
             for word in bad_words:
                 if word in lower_text:
-                    await _issue_instant_warning_and_delete(update, context, f"🛡️ <b>{user_name_esc}</b> ክልክል ቃል።")
+                    await _issue_instant_warning_and_delete(update, context, f"🛡️⚡ <b>{user_name_esc}</b> ክልክል ቃል።")
                     return
 
     if text:
