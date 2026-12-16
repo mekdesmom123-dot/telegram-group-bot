@@ -98,15 +98,20 @@ ALL_TOPUP_PACKAGES: dict[str, tuple[str, str]] = {
     **EFOOTBALL_PACKAGES,
 }
 
-FOOTBALL_PLAYER_BANK: list[tuple[list[str], str, str, str]] = [
-    (["Erling Haaland", "Vinícius Júnior", "Lamine Yamal", "Pedri"], "Erling Haaland", "🇳🇴 ኖርዌይ · #96 CF", "🇳🇴 Norway · #96 CF"),
-    (["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Rodri"], "Cristiano Ronaldo", "🇵🇹 ፖርቱጋል · #108 CF", "🇵🇹 Portugal · #108 CF"),
-    (["Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé", "Rodri"], "Lionel Messi", "🇦🇷 አርጀንቲና · #91 SS", "🇦🇷 Argentina · #91 SS"),
-    (["Kevin De Bruyne", "Rodri", "Kylian Mbappé", "Vinícius Júnior"], "Kevin De Bruyne", "🇧🇪 ቤልጂየም · #96 AM", "🇧🇪 Belgium · #96 AM"),
-    (["Bukayo Saka", "Vinícius Júnior", "Rodri", "Lionel Messi"], "Bukayo Saka", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #104 RWF", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · #104 RWF"),
-    (["Ronaldinho", "Kylian Mbappé", "Lionel Messi", "Bukayo Saka"], "Ronaldinho", "🇧🇷 ብራዚል · #105 SS", "🇧🇷 Brazil · #105 SS"),
-    (["Kylian Mbappé", "Erling Haaland", "Mohamed Salah", "Rodri"], "Kylian Mbappé", "🇫🇷 ፈረንሳይ · #90 CF", "🇫🇷 France · #90 CF"),
-    (["Jude Bellingham", "Federico Valverde", "Erling Haaland", "Alisson"], "Jude Bellingham", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · #89 AM", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · #89 AM"),
+# (choices, correct_player, clue_am, clue_en, difficulty)
+FOOTBALL_PLAYER_BANK: list[tuple[list[str], str, str, str, str]] = [
+    (["Erling Haaland", "Vinícius Júnior", "Lamine Yamal", "Pedri"], "Erling Haaland", "🟢 ቀላል · 🇳🇴 ኖርዌይ · CF", "🟢 Easy · 🇳🇴 Norway · CF", "easy"),
+    (["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Rodri"], "Cristiano Ronaldo", "🟢 ቀላል · 🇵🇹 ፖርቱጋል · #7", "🟢 Easy · 🇵🇹 Portugal · #7", "easy"),
+    (["Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé", "Bukayo Saka"], "Lionel Messi", "🟢 ቀላል · 🇦🇷 አርጀንቲና · #10", "🟢 Easy · 🇦🇷 Argentina · #10", "easy"),
+    (["Kylian Mbappé", "Erling Haaland", "Mohamed Salah", "Jude Bellingham"], "Kylian Mbappé", "🟢 ቀላል · 🇫🇷 ፈረንሳይ · FW", "🟢 Easy · 🇫🇷 France · FW", "easy"),
+    (["Kevin De Bruyne", "Rodri", "Jude Bellingham", "Vinícius Júnior"], "Kevin De Bruyne", "🟡 መካከለኛ · 🇧🇪 ቤልጂየም · Playmaker AM", "🟡 Medium · 🇧🇪 Belgium · Playmaker AM", "medium"),
+    (["Bukayo Saka", "Vinícius Júnior", "Rodri", "Mohamed Salah"], "Bukayo Saka", "🟡 መካከለኛ · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Left-footed RWF", "🟡 Medium · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Left-footed RWF", "medium"),
+    (["Jude Bellingham", "Federico Valverde", "Pedri", "Martin Ødegaard"], "Jude Bellingham", "🟡 መካከለኛ · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 እንግሊዝ · Box-to-box Midfielder", "🟡 Medium · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · Box-to-box Midfielder", "medium"),
+    (["Rodri", "Casemiro", "Declan Rice", "Alexis Mac Allister"], "Rodri", "🟡 መካከለኛ · 🇪🇸 ስፔን · 2024 Ballon d'Or DMF", "🟡 Medium · 🇪🇸 Spain · 2024 Ballon d'Or DMF", "medium"),
+    (["Ronaldinho", "Kaká", "Zinedine Zidane", "Andrés Iniesta"], "Ronaldinho", "🔴 ከባድ · 🇧🇷 ብራዚል · 2005 Ballon d'Or #10", "🔴 Hard · 🇧🇷 Brazil · 2005 Ballon d'Or #10", "hard"),
+    (["Luka Modrić", "Toni Kroos", "Xavi Hernández", "Sergio Busquets"], "Luka Modrić", "🔴 ከባድ · 🇭🇷 ክሮኤሺያ · 2018 World Cup Golden Ball", "🔴 Hard · 🇭🇷 Croatia · 2018 World Cup Golden Ball", "hard"),
+    (["Iker Casillas", "Gianluigi Buffon", "Manuel Neuer", "Petr Čech"], "Iker Casillas", "🔴 ከባድ · 🇪🇸 ስፔን · 2010 World Cup Captain GK", "🔴 Hard · 🇪🇸 Spain · 2010 World Cup Captain GK", "hard"),
+    (["Virgil van Dijk", "Sergio Ramos", "Alessandro Nesta", "Rio Ferdinand"], "Sergio Ramos", "🔴 ከባድ · 🇪🇸 ስፔን · 2014 UCL Final 92:48 Header CB", "🔴 Hard · 🇪🇸 Spain · 2014 UCL Final 92:48 Header CB", "hard"),
 ]
 
 BOT_START_MONO = time.monotonic()
@@ -215,18 +220,128 @@ async def generate_group_ai_reply(prompt_text: str, sender_name: str | None = No
 
 
 def _build_grade_specific_quiz_bank() -> list[tuple[str, int, str, list[str], int]]:
+    # (lang, grade, question, options, correct_answer) across diverse school subjects per grade
     raw_by_grade: dict[int, dict[str, list[tuple[str, list[str], str]]]] = {
-        g: {
+        1: {
             "am": [
-                (f"{g}ኛ ክፍል ጥያቄ፡ 2 + {g} ስንት ነው?", [str(2 + g), str(g), str(g + 3), "1"], str(2 + g)),
-                (f"{g}ኛ ክፍል ጥያቄ፡ 10 - 2 ስንት ነው?", ["8", "7", "9", "6"], "8"),
+                ("ሒሳብ (1ኛ ክፍል)፡ ከ 7 በኋላ የሚመጣው ቁጥር ማነው?", ["8", "6", "9", "5"], "8"),
+                ("አካባቢ ሳይንስ (1ኛ ክፍል)፡ ውሃ ለመጠጣት ምን መሆን አለበት?", ["ንጹህ", "ጭቃማ", "ጨው ያለበት", "ሙቅ"], "ንጹህ"),
             ],
             "en": [
-                (f"Grade {g} question: What is 2 + {g}?", [str(2 + g), str(g), str(g + 3), "1"], str(2 + g)),
-                (f"Grade {g} question: What is 10 - 2?", ["8", "7", "9", "6"], "8"),
+                ("Math (Grade 1): Which number comes right after 7?", ["8", "6", "9", "5"], "8"),
+                ("Environmental Science (Grade 1): Which one is a domestic animal?", ["Cow", "Lion", "Eagle", "Crocodile"], "Cow"),
             ],
-        }
-        for g in range(1, 13)
+        },
+        2: {
+            "am": [
+                ("ሒሳብ (2ኛ ክፍል)፡ 15 - 6 ስንት ነው?", ["9", "8", "10", "7"], "9"),
+                ("አካባቢ ሳይንስ (2ኛ ክፍል)፡ እጽዋት ለማደግ ምን ያስፈልጋቸዋል?", ["ብርሃንና ውሃ", "ድንጋይ", "ፕላስቲክ", "አሸዋ"], "ብርሃንና ውሃ"),
+            ],
+            "en": [
+                ("Math (Grade 2): What is 15 - 6?", ["9", "8", "10", "7"], "9"),
+                ("Science (Grade 2): What do plants need to grow?", ["Sunlight and water", "Rocks", "Plastic", "Sand"], "Sunlight and water"),
+            ],
+        },
+        3: {
+            "am": [
+                ("ሒሳብ (3ኛ ክፍል)፡ 6 × 4 ስንት ነው?", ["24", "20", "28", "18"], "24"),
+                ("አካባቢ ሳይንስ (3ኛ ክፍል)፡ በአንድ ሳምንት ውስጥ ስንት ቀናት አሉ?", ["7", "5", "6", "8"], "7"),
+            ],
+            "en": [
+                ("Math (Grade 3): What is 6 × 4?", ["24", "20", "28", "18"], "24"),
+                ("Social Studies (Grade 3): How many days are in one week?", ["7", "5", "6", "8"], "7"),
+            ],
+        },
+        4: {
+            "am": [
+                ("ሒሳብ (4ኛ ክፍል)፡ የካሬ አንድ ጎን 5 ሴ.ሜ ቢሆን ዙሪያው (Perimeter) ስንት ነው?", ["20 ሴ.ሜ", "25 ሴ.ሜ", "10 ሴ.ሜ", "15 ሴ.ሜ"], "20 ሴ.ሜ"),
+                ("ሳይንስ (4ኛ ክፍል)፡ የመሬት ዋና ባህርያት ውስጥ የውሃ ክፍል የትኛው ነው?", ["ውቅያኖስ", "ተራራ", "ሸለቆ", "በረሃ"], "ውቅያኖስ"),
+            ],
+            "en": [
+                ("Math (Grade 4): What is the perimeter of a square with side 5 cm?", ["20 cm", "25 cm", "10 cm", "15 cm"], "20 cm"),
+                ("Science (Grade 4): Which state of matter has a fixed shape and volume?", ["Solid", "Gas", "Steam", "Smoke"], "Solid"),
+            ],
+        },
+        5: {
+            "am": [
+                ("ሒሳብ (5ኛ ክፍል)፡ 3/4 ማለት በመቶኛ (Percentage) ስንት ነው?", ["75%", "25%", "50%", "80%"], "75%"),
+                ("ሳይንስ (5ኛ ክፍል)፡ በእጽዋት ውስጥ ምግብ የሚሰራበት ሂደት ምን ይባላል?", ["ፎቶሲንተሲስ", "ትነት", "መሟሟት", "መርጋት"], "ፎቶሲንተሲስ"),
+            ],
+            "en": [
+                ("Math (Grade 5): What is 3/4 expressed as a percentage?", ["75%", "25%", "50%", "80%"], "75%"),
+                ("Science (Grade 5): What is the process by which green plants make food?", ["Photosynthesis", "Evaporation", "Condensation", "Rusting"], "Photosynthesis"),
+            ],
+        },
+        6: {
+            "am": [
+                ("ሒሳብ (6ኛ ክፍል)፡ 2³ (2 cube) ስንት ነው?", ["8", "6", "9", "12"], "8"),
+                ("አጠቃላይ ሳይንስ (6ኛ ክፍል)፡ በሰው አካል ውስጥ ደምን የሚረጭ አካል የትኛው ነው?", ["ልብ", "ሳንባ", "ጉበት", "ኩላሊት"], "ልብ"),
+            ],
+            "en": [
+                ("Math (Grade 6): What is 2³ equal to?", ["8", "6", "9", "12"], "8"),
+                ("General Science (Grade 6): Which organ pumps blood throughout the human body?", ["Heart", "Lungs", "Liver", "Kidney"], "Heart"),
+            ],
+        },
+        7: {
+            "am": [
+                ("ሒሳብ (7ኛ ክፍል)፡ 3x + 5 = 20 ቢሆን፣ የ x ዋጋ ስንት ነው?", ["5", "15", "25", "3"], "5"),
+                ("አጠቃላይ ሳይንስ (7ኛ ክፍል)፡ የውሃ ኬሚካላዊ ቀመር (Formula) የትኛው ነው?", ["H₂O", "CO₂", "NaCl", "O₂"], "H₂O"),
+            ],
+            "en": [
+                ("Algebra (Grade 7): If 3x + 5 = 20, what is the value of x?", ["5", "15", "25", "3"], "5"),
+                ("Chemistry (Grade 7): What is the chemical formula of water?", ["H₂O", "CO₂", "NaCl", "O₂"], "H₂O"),
+            ],
+        },
+        8: {
+            "am": [
+                ("ሒሳብ (8ኛ ክፍል)፡ የክበብ ራዲየስ (r) 7 ሴ.ሜ ቢሆን እና π = 22/7 ቢወሰድ ስፋቱ (Area) ስንት ነው?", ["154 ሴ.ሜ²", "44 ሴ.ሜ²", "49 ሴ.ሜ²", "22 ሴ.ሜ²"], "154 ሴ.ሜ²"),
+                ("ባዮሎጂ (8ኛ ክፍል)፡ የህዋስ (Cell) የኃይል ማመንጫ ክፍል የትኛው ነው?", ["ማይቶኮንድሪያ", "ራይቦዞም", "ቫኩዮል", "ሴል ዎል"], "ማይቶኮንድሪያ"),
+            ],
+            "en": [
+                ("Geometry (Grade 8): What is the area of a circle with radius 7 cm (use π = 22/7)?", ["154 cm²", "44 cm²", "49 cm²", "22 cm²"], "154 cm²"),
+                ("Biology (Grade 8): Which organelle is known as the powerhouse of the cell?", ["Mitochondria", "Ribosome", "Vacuole", "Cell wall"], "Mitochondria"),
+            ],
+        },
+        9: {
+            "am": [
+                ("ፊዚክስ (9ኛ ክፍል)፡ የፍጥነት (Speed) መለኪያ አሃድ በ SI ስርዓት የትኛው ነው?", ["m/s", "kg/m³", "N·m", "J/s"], "m/s"),
+                ("ኬሚስትሪ (9ኛ ክፍል)፡ በ Periodic Table ውስጥ የ Oxygen አቶሚክ ቁጥር (Atomic Number) ስንት ነው?", ["8", "6", "12", "16"], "8"),
+            ],
+            "en": [
+                ("Physics (Grade 9): What is the SI unit of speed?", ["m/s", "kg/m³", "N·m", "J/s"], "m/s"),
+                ("Chemistry (Grade 9): What is the atomic number of Oxygen on the periodic table?", ["8", "6", "12", "16"], "8"),
+            ],
+        },
+        10: {
+            "am": [
+                ("ሒሳብ (10ኛ ክፍል)፡ x² - 16 = 0 የሆነ ኳድራቲክ እኩልዮሽ መፍትሔዎች የትኞቹ ናቸው?", ["x = 4 ወይም -4", "x = 8 ወይም -8", "x = 2 ወይም -2", "x = 16 ብቻ"], "x = 4 ወይም -4"),
+                ("ፊዚክስ (10ኛ ክፍል)፡ በ Ohm's Law መሰረት V = I × R ሲሆን፣ I = 3A እና R = 4Ω ቢሆን V ስንት ነው?", ["12 V", "7 V", "0.75 V", "1.33 V"], "12 V"),
+            ],
+            "en": [
+                ("Algebra (Grade 10): What are the solutions to x² - 16 = 0?", ["x = 4 or -4", "x = 8 or -8", "x = 2 or -2", "x = 16 only"], "x = 4 or -4"),
+                ("Physics (Grade 10): By Ohm's law (V = IR), if I = 3 A and R = 4 Ω, what is V?", ["12 V", "7 V", "0.75 V", "1.33 V"], "12 V"),
+            ],
+        },
+        11: {
+            "am": [
+                ("ፊዚክስ (11ኛ ክፍል)፡ የፎቶኤሌክትሪክ ውጤት (Photoelectric Effect) የሚያሳየው የብርሃን ባህሪ ምንድን ነው?", ["የቅንጣት (Particle / Photon) ባህሪ", "የድምጽ ሞገድ ባህሪ", "ማግኔታዊ ብቻ መሆኑን", "ሙቀት ብቻ መሆኑን"], "የቅንጣት (Particle / Photon) ባህሪ"),
+                ("ኬሚስትሪ (11ኛ ክፍል)፡ የ principal quantum number (n) የሚወክለው ምንድን ነው?", ["የኤሌክትሮን ዋና የኃይል ደረጃ (Shell)", "የኦርቢታል ቅርጽ ብቻ", "የስፒን አቅጣጫ", "የኒውትሮን ብዛት"], "የኤሌክትሮን ዋና የኃይል ደረጃ (Shell)"),
+            ],
+            "en": [
+                ("Physics (Grade 11): The photoelectric effect provides evidence for which nature of light?", ["Particle (photon) nature", "Sound wave nature", "Static magnetic nature", "Thermal conduction only"], "Particle (photon) nature"),
+                ("Chemistry (Grade 11): What does the principal quantum number (n) indicate?", ["Main energy level (shell)", "Orbital shape only", "Electron spin only", "Neutron count"], "Main energy level (shell)"),
+            ],
+        },
+        12: {
+            "am": [
+                ("ሒሳብ (12ኛ ክፍል)፡ f(x) = x³ ቢሆን፣ የመጀመሪያው ዴሪቫቲቭ f'(x) ምንድን ነው?", ["3x²", "x²", "3x", "6x"], "3x²"),
+                ("ፊዚክስ (12ኛ ክፍል)፡ የአንድ ፎቶን ኃይል (Energy) ከብርሃን ፍሪኩዌንሲ (f) ጋር ያለው ግንኙነት ምንድን ነው?", ["E = hf", "E = mc", "E = fd", "E = IR"], "E = hf"),
+            ],
+            "en": [
+                ("Calculus (Grade 12): If f(x) = x³, what is the derivative f'(x)?", ["3x²", "x²", "3x", "6x"], "3x²"),
+                ("Modern Physics (Grade 12): Which formula gives the energy of a photon of frequency f?", ["E = hf", "E = mc", "E = fd", "E = IR"], "E = hf"),
+            ],
+        },
     }
     bank: list[tuple[str, int, str, list[str], int]] = []
     for grade in range(1, 13):
@@ -264,6 +379,7 @@ user_daily_quiz: dict[tuple[int, str], dict] = {}
 user_quiz_session: dict[int, dict] = {}
 
 user_football_lang: dict[int, str] = {}
+user_football_difficulty: dict[int, str] = {}
 user_football_session: dict[int, dict] = {}
 user_seen_football_q: dict[int, set[int]] = defaultdict(set)
 
@@ -365,23 +481,37 @@ def pick_random_question_for_user(user_id: int, lang: str | None, grade: int | N
     return q_idx, question, choices
 
 
-def _pick_football_player_item(user_id: int, exclude_idx: int | None = None) -> tuple[int, list[str], int, str, str]:
+def _pick_football_player_item(
+    user_id: int, difficulty: str = "easy", exclude_idx: int | None = None
+) -> tuple[int, list[str], int, str, str]:
+    diff = difficulty if difficulty in ("easy", "medium", "hard") else "easy"
+    matching = [i for i, item in enumerate(FOOTBALL_PLAYER_BANK) if item[4] == diff]
+    pool = matching if matching else list(range(len(FOOTBALL_PLAYER_BANK)))
+
     seen = user_seen_football_q[user_id]
-    all_indices = list(range(len(FOOTBALL_PLAYER_BANK)))
-    unseen = [i for i in all_indices if i not in seen and i != exclude_idx]
+    unseen = [i for i in pool if i not in seen and i != exclude_idx]
     if not unseen:
-        seen.clear()
-        unseen = [i for i in all_indices if i != exclude_idx] or all_indices
+        for idx in pool:
+            seen.discard(idx)
+        unseen = [i for i in pool if i != exclude_idx] or pool
+
     q_idx = random.choice(unseen)
     seen.add(q_idx)
-    raw_players, correct_player, clue_am, clue_en = FOOTBALL_PLAYER_BANK[q_idx]
+    raw_players, correct_player, clue_am, clue_en, _ = FOOTBALL_PLAYER_BANK[q_idx]
     shuffled = list(raw_players)
     random.shuffle(shuffled)
     return q_idx, shuffled, shuffled.index(correct_player), clue_am, clue_en
 
 
-def _format_football_text(session: dict, status_banner: str | None = None, chosen_idx: int | None = None, reveal_result: bool = False) -> str:
+def _format_football_text(
+    session: dict,
+    status_banner: str | None = None,
+    chosen_idx: int | None = None,
+    reveal_result: bool = False,
+) -> str:
     lang = session.get("lang", "am")
+    diff = session.get("difficulty", "easy")
+    diff_label = {"easy": "🟢 Easy", "medium": "🟡 Medium", "hard": "🔴 Hard"}.get(diff, "🟢 Easy")
     q_num = session["q_number"]
     sec = max(0, int(session["remaining_sec"]))
     score = session["score"]
@@ -389,9 +519,9 @@ def _format_football_text(session: dict, status_banner: str | None = None, chose
     prompt = "Who is this player?" if lang == "en" else "ይህ ተጫዋች ማነው?"
     clue = esc(session.get("clue_en") if lang == "en" else session.get("clue_am") or "")
     header = (
-        f"🔒✨ <b>Private</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
+        f"🔒 <b>Private</b> | {diff_label} | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
         if lang == "en"
-        else f"🔒✨ <b>በግል</b> | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
+        else f"🔒 <b>በግል</b> | {diff_label} | ⚡ <b>{q_num}/{FOOTBALL_ROUND_LENGTH}</b> | ⏱️ <b>{sec}s</b> | 💎 <b>{score}/{answered_count}</b>"
     )
     lines = [header]
     if status_banner:
@@ -415,6 +545,26 @@ def build_football_lang_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="✨ አማርኛ", callback_data="game_fblang:am"),
                 InlineKeyboardButton(text="⚡ English", callback_data="game_fblang:en"),
             ],
+            [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
+        ]
+    )
+
+
+def build_football_difficulty_keyboard(lang: str) -> InlineKeyboardMarkup:
+    if lang == "en":
+        return InlineKeyboardMarkup(
+            [
+                [InlineKeyboardButton(text="🟢 Easy", callback_data="game_fbdiff:easy")],
+                [InlineKeyboardButton(text="🟡 Medium", callback_data="game_fbdiff:medium")],
+                [InlineKeyboardButton(text="🔴 Hard", callback_data="game_fbdiff:hard")],
+                [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
+            ]
+        )
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton(text="🟢 ቀላል (Easy)", callback_data="game_fbdiff:easy")],
+            [InlineKeyboardButton(text="🟡 መካከለኛ (Medium)", callback_data="game_fbdiff:medium")],
+            [InlineKeyboardButton(text="🔴 ከባድ (Hard)", callback_data="game_fbdiff:hard")],
             [InlineKeyboardButton(text="⬅️✨ ጨዋታ ምርጫ", callback_data="game_lobby")],
         ]
     )
@@ -473,19 +623,35 @@ async def _prompt_football_language_in_private(context: ContextTypes.DEFAULT_TYP
             )
 
 
-async def _launch_private_football_game(context: ContextTypes.DEFAULT_TYPE, user_id: int, lang: str) -> None:
+async def _prompt_football_difficulty_in_private(context: ContextTypes.DEFAULT_TYPE, user_id: int, lang: str) -> None:
+    user_football_lang[user_id] = lang
+    prompt = "Choose difficulty level:" if lang == "en" else "የጨዋታውን ደረጃ ይምረጡ፦"
+    await context.bot.send_message(
+        chat_id=user_id,
+        text=f"⚡💎 <b>Football Quiz (10s)</b> ✨\n{esc(prompt)}",
+        reply_markup=build_football_difficulty_keyboard(lang),
+        parse_mode="HTML",
+    )
+
+
+async def _launch_private_football_game(
+    context: ContextTypes.DEFAULT_TYPE, user_id: int, lang: str, difficulty: str = "easy"
+) -> None:
     old_fb = user_football_session.get(user_id)
     if old_fb and old_fb.get("task") and not old_fb["task"].done():
         old_fb["finished"] = True
         old_fb["task"].cancel()
 
+    diff = difficulty if difficulty in ("easy", "medium", "hard") else "easy"
     user_football_lang[user_id] = lang
-    q_idx, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(user_id)
+    user_football_difficulty[user_id] = diff
+    q_idx, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(user_id, difficulty=diff)
     session = {
         "chat_id": user_id,
         "message_id": 0,
         "token": 1,
         "lang": lang,
+        "difficulty": diff,
         "q_idx": q_idx,
         "choices": choices,
         "correct_idx": correct_idx,
@@ -510,7 +676,10 @@ async def _launch_private_football_game(context: ContextTypes.DEFAULT_TYPE, user
 
 
 def _prepare_next_football_question(user_id: int, session: dict) -> None:
-    q_idx, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(user_id, exclude_idx=session.get("q_idx"))
+    diff = session.get("difficulty", "easy")
+    q_idx, choices, correct_idx, clue_am, clue_en = _pick_football_player_item(
+        user_id, difficulty=diff, exclude_idx=session.get("q_idx")
+    )
     session["token"] += 1
     session["q_idx"] = q_idx
     session["choices"] = choices
@@ -1578,7 +1747,24 @@ async def help_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
             await query.answer("🔒⚡ በግል (Private) ብቻ ይሰራል።", show_alert=True)
             return
         await query.answer()
-        await _launch_private_football_game(context=context, user_id=user_id, lang=data.split(":", 1)[1])
+        lang_code = data.split(":", 1)[1]
+        user_football_lang[user_id] = lang_code
+        prompt = "Choose difficulty level:" if lang_code == "en" else "የጨዋታውን ደረጃ ይምረጡ፦"
+        await query.edit_message_text(
+            f"⚡💎 <b>Football Quiz (10s)</b> ✨\n{esc(prompt)}",
+            reply_markup=build_football_difficulty_keyboard(lang_code),
+            parse_mode="HTML",
+        )
+        return
+
+    if data.startswith("game_fbdiff:"):
+        if not is_private:
+            await query.answer("🔒⚡ በግል (Private) ብቻ ይሰራል።", show_alert=True)
+            return
+        await query.answer()
+        diff_code = data.split(":", 1)[1]
+        lang_code = user_football_lang.get(user_id, "am")
+        await _launch_private_football_game(context=context, user_id=user_id, lang=lang_code, difficulty=diff_code)
         return
 
     if data.startswith("game_fb:"):
@@ -2179,94 +2365,4 @@ async def post_init(application) -> None:
 
 
 def build_app():
-    request = HTTPXRequest(connect_timeout=30.0, read_timeout=30.0, write_timeout=30.0, pool_timeout=30.0)
-    app = ApplicationBuilder().token(BOT_TOKEN).request(request).post_init(post_init).build()
-
-    app.add_handler(CommandHandler("start", start_command))
-    app.add_handler(CommandHandler("help", help_command))
-    app.add_handler(CommandHandler("game", game_command))
-    app.add_handler(CommandHandler("dls", dls_command))
-    app.add_handler(CommandHandler("efootball", efootball_command))
-    app.add_handler(CommandHandler("send", send_to_user_command))
-    app.add_handler(CommandHandler("broadcast", broadcast_command))
-    app.add_handler(CallbackQueryHandler(help_callback_handler, pattern=r"^(help_|start_|game_|shop_)"))
-
-    app.add_handler(CommandHandler("linkremove", linkremove_command))
-    app.add_handler(CommandHandler("unlinkremove", unlinkremove_command))
-    app.add_handler(CommandHandler("setwelcome", setwelcome_command))
-    app.add_handler(CommandHandler("resetwelcome", resetwelcome_command))
-    app.add_handler(CommandHandler("setgoodbye", setgoodbye_command))
-    app.add_handler(CommandHandler("resetgoodbye", resetgoodbye_command))
-    app.add_handler(CommandHandler("welcome", welcome_command))
-    app.add_handler(CommandHandler("goodbye", goodbye_toggle_command))
-    app.add_handler(CommandHandler("setrules", setrules_command))
-    app.add_handler(CommandHandler("rules", rules_command))
-    app.add_handler(CommandHandler("filter", filter_command))
-    app.add_handler(CommandHandler("filters", filters_command))
-    app.add_handler(CommandHandler("stop", stop_filter_command))
-    app.add_handler(CommandHandler("stopall", stopall_filters_command))
-    app.add_handler(CommandHandler("antilink", antilink_command))
-    app.add_handler(CommandHandler("setflood", setflood_command))
-    app.add_handler(CommandHandler("addword", addword_command))
-    app.add_handler(CommandHandler("delword", delword_command))
-    app.add_handler(CommandHandler("words", words_command))
-    app.add_handler(CommandHandler("info", info_command))
-    app.add_handler(CommandHandler("ban", ban_command))
-    app.add_handler(CommandHandler("tban", tban_command))
-    app.add_handler(CommandHandler("kick", kick_command))
-    app.add_handler(CommandHandler("unban", unban_command))
-    app.add_handler(CommandHandler("warn", warn_command))
-    app.add_handler(CommandHandler("unwarn", unwarn_command))
-    app.add_handler(CommandHandler("mute", mute_command))
-    app.add_handler(CommandHandler("unmute", unmute_command))
-    app.add_handler(CommandHandler("lock", lock_command))
-    app.add_handler(CommandHandler("unlock", unlock_command))
-    app.add_handler(CommandHandler("slowmode", slowmode_command))
-    app.add_handler(CommandHandler("pin", pin_command))
-    app.add_handler(CommandHandler("unpin", unpin_command))
-    app.add_handler(CommandHandler("purge", purge_command))
-
-    app.add_handler(ChatMemberHandler(chat_member_join_handler, ChatMemberHandler.CHAT_MEMBER))
-    app.add_handler(ChatMemberHandler(chat_member_join_handler, ChatMemberHandler.MY_CHAT_MEMBER))
-    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome_new_member))
-    app.add_handler(MessageHandler(filters.StatusUpdate.LEFT_CHAT_MEMBER, goodbye_left_member))
-    app.add_handler(
-        MessageHandler(
-            (filters.TEXT | filters.CAPTION | filters.PHOTO | filters.VIDEO | filters.Document.ALL) & ~filters.COMMAND,
-            message_guard_filter,
-        )
-    )
-    return app
-
-
-def main() -> None:
-    if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN is missing.")
-    init_db()
-    start_keep_alive_server()
-
-    while True:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        try:
-            app = build_app()
-            logging.info("24/7 Group Bot is running...")
-            app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=False)
-        except Conflict as exc:
-            logging.warning(f"Another bot instance is polling ({exc}). Retrying in 10s...")
-            time.sleep(10)
-        except (TimedOut, NetworkError) as exc:
-            logging.warning(f"Network/timeout error ({exc}). Retrying in 5s...")
-            time.sleep(5)
-        except Exception as exc:
-            logging.error(f"Unexpected error ({exc}). Retrying in 5s...")
-            time.sleep(5)
-        finally:
-            try:
-                loop.close()
-            except Exception:
-                pass
-
-
-if __name__ == "__main__":
-    main()
+    request = HTTPXRequest(connect_timeout=30.0, read_timeout=30.0, write_
