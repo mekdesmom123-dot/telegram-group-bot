@@ -39,11 +39,11 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9170575134:AAGiZkhamk1cZgm2AEcF6gTUo2vMIQorvDE").strip()
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 BOT_USERNAME = os.getenv("BOT_USERNAME", "ethiorosesupport_bot").strip().lstrip("@")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 PORT = int(os.getenv("PORT", "10000"))
-DB_PATH = os.getenv("DB_PATH", "group_bot.db")
+DB_PATH = os.getenv("DB_PATH", "/tmp/group_bot.db")
 
 ADMIN_EXCHANGE_USERNAME = "@kingslash2"
 TELEBIRR_PHONE = "0913152765"
@@ -98,7 +98,6 @@ ALL_TOPUP_PACKAGES: dict[str, tuple[str, str]] = {
     **EFOOTBALL_PACKAGES,
 }
 
-# (choices, correct_player, clue_am, clue_en, difficulty)
 FOOTBALL_PLAYER_BANK: list[tuple[list[str], str, str, str, str]] = [
     (["Erling Haaland", "Vinícius Júnior", "Lamine Yamal", "Pedri"], "Erling Haaland", "🟢 ቀላል · 🇳🇴 ኖርዌይ · CF", "🟢 Easy · 🇳🇴 Norway · CF", "easy"),
     (["Cristiano Ronaldo", "Lionel Messi", "Luka Modrić", "Rodri"], "Cristiano Ronaldo", "🟢 ቀላል · 🇵🇹 ፖርቱጋል · #7", "🟢 Easy · 🇵🇹 Portugal · #7", "easy"),
@@ -115,6 +114,17 @@ FOOTBALL_PLAYER_BANK: list[tuple[list[str], str, str, str, str]] = [
 ]
 
 BOT_START_MONO = time.monotonic()
+DB_LOCK = threading.Lock()
+
+
+def get_db_connection() -> sqlite3.Connection:
+    parent = os.path.dirname(DB_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    return conn
 
 
 class _KeepAliveHandler(BaseHTTPRequestHandler):
@@ -574,7 +584,6 @@ user_football_difficulty: dict[int, str] = {}
 user_football_session: dict[int, dict] = {}
 user_seen_football_q: dict[int, set[int]] = defaultdict(set)
 
-
 HELP_MODULES: dict[str, tuple[str, str]] = {
     "greetings": (
         "✨ Greetings",
@@ -812,17 +821,6 @@ async def _prompt_football_language_in_private(context: ContextTypes.DEFAULT_TYP
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(text="🔒⚡ በግል ክፈት", url=link)]]),
                 parse_mode="HTML",
             )
-
-
-async def _prompt_football_difficulty_in_private(context: ContextTypes.DEFAULT_TYPE, user_id: int, lang: str) -> None:
-    user_football_lang[user_id] = lang
-    prompt = "Choose difficulty level:" if lang == "en" else "የጨዋታውን ደረጃ ይምረጡ፦"
-    await context.bot.send_message(
-        chat_id=user_id,
-        text=f"⚡💎 <b>Football Quiz (10s)</b> ✨\n{esc(prompt)}",
-        reply_markup=build_football_difficulty_keyboard(lang),
-        parse_mode="HTML",
-    )
 
 
 async def _launch_private_football_game(
@@ -1242,7 +1240,7 @@ def build_module_keyboard(module_key: str) -> InlineKeyboardMarkup:
 
 
 def init_db() -> None:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         cur = conn.cursor()
         cur.execute(
             "CREATE TABLE IF NOT EXISTS warnings ("
@@ -1284,7 +1282,7 @@ def remember_user(user) -> None:
     raw_username = getattr(user, "username", None)
     first_name = getattr(user, "first_name", None) or getattr(user, "title", None)
     clean_username = raw_username.strip().lstrip("@").lower() if raw_username else None
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         conn.execute(
             "INSERT INTO known_users (user_id, username, first_name) VALUES (?, ?, ?) "
             "ON CONFLICT(user_id) DO UPDATE SET "
@@ -1298,7 +1296,7 @@ def remember_user(user) -> None:
 def remember_chat(chat) -> None:
     if not chat or chat.type == "private":
         return
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         conn.execute(
             "INSERT INTO known_chats (chat_id, title) VALUES (?, ?) "
             "ON CONFLICT(chat_id) DO UPDATE SET title = COALESCE(excluded.title, known_chats.title)",
@@ -1308,7 +1306,7 @@ def remember_chat(chat) -> None:
 
 
 def get_known_chat_ids() -> list[int]:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         rows = conn.execute("SELECT chat_id FROM known_chats").fetchall()
         return [int(r[0]) for r in rows]
 
@@ -1317,13 +1315,13 @@ def lookup_user_id_by_username(raw_username: str) -> int | None:
     clean_username = raw_username.strip().lstrip("@").lower()
     if not clean_username:
         return None
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         row = conn.execute("SELECT user_id FROM known_users WHERE LOWER(username) = ?", (clean_username,)).fetchone()
         return int(row[0]) if row else None
 
 
 def get_chat_settings(chat_id: int) -> dict:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         row = conn.execute(
             "SELECT welcome_text, rules_text, antilink, flood_limit, welcome_enabled, goodbye_enabled, "
             "goodbye_text, has_custom_welcome, has_custom_goodbye, linkremove_enabled, block_media, bot_added_announced "
@@ -1362,7 +1360,7 @@ def get_chat_settings(chat_id: int) -> dict:
 
 
 def upsert_settings(chat_id: int, settings: dict) -> None:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         conn.execute(
             "INSERT INTO chat_settings "
             "(chat_id, welcome_text, rules_text, antilink, flood_limit, welcome_enabled, goodbye_enabled, "
@@ -1428,21 +1426,21 @@ def get_active_goodbye_template(settings: dict) -> str:
 def add_bad_word(chat_id: int, word: str) -> None:
     clean_word = word.strip().lower()
     if clean_word:
-        with sqlite3.connect(DB_PATH) as conn:
+        with DB_LOCK, get_db_connection() as conn:
             conn.execute("INSERT OR IGNORE INTO bad_words (chat_id, word) VALUES (?, ?)", (chat_id, clean_word))
             conn.commit()
 
 
 def remove_bad_word(chat_id: int, word: str) -> bool:
     clean_word = word.strip().lower()
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         cur = conn.execute("DELETE FROM bad_words WHERE chat_id = ? AND word = ?", (chat_id, clean_word))
         conn.commit()
         return cur.rowcount > 0
 
 
 def get_bad_words(chat_id: int) -> list[str]:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         return [
             r[0] for r in conn.execute("SELECT word FROM bad_words WHERE chat_id = ? ORDER BY word", (chat_id,)).fetchall()
         ]
@@ -1450,7 +1448,7 @@ def get_bad_words(chat_id: int) -> list[str]:
 
 def set_chat_filter(chat_id: int, trigger: str, reply: str) -> None:
     clean_trigger = trigger.strip().lower()
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         conn.execute(
             "INSERT INTO chat_filters (chat_id, trigger_word, reply_text) VALUES (?, ?, ?) "
             "ON CONFLICT(chat_id, trigger_word) DO UPDATE SET reply_text = excluded.reply_text",
@@ -1460,7 +1458,7 @@ def set_chat_filter(chat_id: int, trigger: str, reply: str) -> None:
 
 
 def get_chat_filters(chat_id: int) -> list[tuple[str, str]]:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         return [
             (r[0], r[1])
             for r in conn.execute(
@@ -1471,27 +1469,27 @@ def get_chat_filters(chat_id: int) -> list[tuple[str, str]]:
 
 def delete_chat_filter(chat_id: int, trigger: str) -> bool:
     clean_trigger = trigger.strip().lower()
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         cur = conn.execute("DELETE FROM chat_filters WHERE chat_id = ? AND trigger_word = ?", (chat_id, clean_trigger))
         conn.commit()
         return cur.rowcount > 0
 
 
 def clear_all_chat_filters(chat_id: int) -> int:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         cur = conn.execute("DELETE FROM chat_filters WHERE chat_id = ?", (chat_id,))
         conn.commit()
         return cur.rowcount
 
 
 def get_user_warnings(chat_id: int, user_id: int) -> int:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         row = conn.execute("SELECT count FROM warnings WHERE chat_id = ? AND user_id = ?", (chat_id, user_id)).fetchone()
         return int(row[0]) if row else 0
 
 
 def set_user_warnings(chat_id: int, user_id: int, count: int) -> None:
-    with sqlite3.connect(DB_PATH) as conn:
+    with DB_LOCK, get_db_connection() as conn:
         conn.execute(
             "INSERT INTO warnings (chat_id, user_id, count) VALUES (?, ?, ?) "
             "ON CONFLICT(chat_id, user_id) DO UPDATE SET count = excluded.count",
@@ -2841,26 +2839,34 @@ def build_app():
 
 def main() -> None:
     if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN is missing.")
+        raise RuntimeError("BOT_TOKEN environment variable is missing.")
     init_db()
     start_keep_alive_server()
 
+    backoff = 5
     while True:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
             app = build_app()
             logging.info("24/7 Group Bot is running...")
-            app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=False)
+            app.run_polling(
+                allowed_updates=Update.ALL_TYPES,
+                drop_pending_updates=False,
+                stop_signals=None,
+            )
+            backoff = 5
         except Conflict as exc:
-            logging.warning(f"Another bot instance is polling ({exc}). Retrying in 10s...")
-            time.sleep(10)
+            logging.warning(f"Another bot instance is polling ({exc}). Retrying in {backoff * 2}s...")
+            time.sleep(min(backoff * 2, 60))
         except (TimedOut, NetworkError) as exc:
-            logging.warning(f"Network/timeout error ({exc}). Retrying in 5s...")
-            time.sleep(5)
+            logging.warning(f"Network/timeout error ({exc}). Retrying in {backoff}s...")
+            time.sleep(backoff)
+            backoff = min(backoff * 2, 60)
         except Exception as exc:
-            logging.error(f"Unexpected error ({exc}). Retrying in 5s...")
-            time.sleep(5)
+            logging.error(f"Unexpected error ({exc}). Retrying in {backoff}s...")
+            time.sleep(backoff)
+            backoff = min(backoff * 2, 60)
         finally:
             try:
                 loop.close()
